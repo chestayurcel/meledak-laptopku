@@ -1,0 +1,185 @@
+# Aetherfall dan persiapan interview UCP 3
+
+**Tujuan pemain** adalah mempertahankan Arcane Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
+
+**Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. **Audio masih perlu dilengkapi sebelum pengumpulan.** Pada prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab), tiga slot musik dan 20 slot efek suara masih kosong. Audio termasuk materi wajib, jadi siapkan contoh suara yang dapat didengar saat demo.
+
+[Demo](#demo-dua-menit) · [Materi a sampai j](#pemetaan-materi-ucp-3) · [Arsitektur](#enam-pola-arsitektur) · [Reaksi](#reaksi-elemen) · [Latihan interview](#latihan-interview) · [Inspector](#pemeriksaan-inspector) · [Pengujian](#pengujian-dan-build-windows) · [Pengumpulan](#pengumpulan-ucp-3)
+
+## Demo dua menit
+
+1. Buka [MainMenu.unity](Assets/_Project/Scenes/MainMenu.unity) dengan **Unity 6000.6.0f1**. Tekan **Play** di Editor, lalu **Play** di menu game dan pilih **Outer Courtyard**. Pada simpanan baru, hanya stage pertama yang terbuka.
+2. Klik tanda **+** di bawah belokan pertama yang naik, lalu tekan **1** untuk Frost Spire. Pilih titik di atas jalur mendatar terdekat dan tekan **2** untuk Ember Mortar. Kedua area tembak bertumpang tindih. Mana bergerak dari **200 → 130 → 30**.
+3. Tekan **Start Wave Early** sebelum jeda 10 detik berakhir. Mana tetap **30** sampai ada pemasukan lain. Amati bar HP setelah serangan pertama, penanda aura dan tulisan **SHATTER!**. Saat satu Sentinel mati, pemain mendapat **12 Mana dan 25 skor**.
+4. Pilih menara untuk menunjukkan jangkauan, harga peningkatan dan nilai jual. Tekan **Esc** sekali untuk menutup panel, lalu sekali lagi untuk menjeda. Lanjutkan permainan dan gunakan **Spasi** untuk berganti antara 1× dan 2×.
+5. Jelaskan dua akhir yang mungkin. Setelah gelombang terakhir, semua musuh termasuk panggilan bos harus selesai diproses dan Nexus harus bertahan. Jika HP habis lebih dahulu, layar **NEXUS FALLEN** menawarkan **Retry**. Untuk memperagakan kekalahan, mulai ulang stage dan lewatkan pembangunan menara.
+
+| Stage | Gelombang | Mana awal | Titik bangun | Panjang jalur | Kemunculan Abyssal Archon |
+|---|---:|---:|---:|---:|---|
+| Outer Courtyard | 5 | 200 | 8 | 32 unit | Gelombang 5, 2.600 HP |
+| Inner Sanctum | 5 | 280 | 7 | 36 unit | Gelombang 5, 4.500 HP |
+| Abyssal Core | 7 | 350 | 9 | 44 unit | Gelombang 4, 5.000 HP dan gelombang 7, 8.500 HP |
+
+**Mulai lebih awal hanya memotong jeda.** Bonus 15 Mana telah dihapus. [WaveSpawner.StartWaveEarly](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L75) mengubah sisa waktu menjadi nol dan memberi tahu HUD. [RunWaves](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L83) tetap membayarkan `manaBonus` setelah gelombang bersih. Jika enam Sentinel pertama mati dan tidak ada transaksi lain, contoh di atas berakhir dengan **30 + 6 × 12 + 30 = 132 Mana** dan **150 skor**.
+
+## Pemetaan materi UCP 3
+
+Panduan UCP 3 mengizinkan kelompok memilih salah satu dari **d** dan **e**. Proyek ini memilih **d**. Trigger dan collider tetap dipakai untuk poin **b**. Tautan di bawah menuju implementasi yang dapat dibuka saat interview.
+
+| Poin | Implementasi | Bukti yang bisa ditunjukkan |
+|---|---|---|
+| a. Player input | [BuildNode.LateUpdate dan SelectAt](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L69) membaca mouse dan keyboard dari Input System. `EventSystem` menyaring klik di atas UI sebelum raycast 3D. | Klik titik kosong, gunakan **1** Frost, **2** Ember atau **3** Storm. Klik tombol HUD dan periksa bahwa titik di baliknya tidak terpilih. |
+| b. Trigger dan collider | [BaseTower.OnTriggerEnter dan OnTriggerExit](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L73) mengelola kandidat. [Nexus.OnTriggerEnter](Assets/_Project/Scripts/Gameplay/Nexus.cs#L22) memanggil `Enemy.ReachBase`. | Tunjukkan `BoxCollider` pada node dan `SphereCollider` di root musuh. Periksa `Is Trigger` serta `Rigidbody` kinematik pada menara dan Nexus. |
+| c. Instantiate dan Destroy | [BuildNode.TryBuild dan TrySell](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L158) membuat dan menjual menara. [WaveSpawner.Spawn](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L150) membuat musuh. [Enemy.Despawn](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L110) menjadwalkan penghapusan. | Amati Hierarchy saat menara dibuat, dijual, dan musuh mati. [FloatingText.FloatUp](Assets/_Project/Scripts/UI/FloatingText.cs#L24) juga menghapus teks setelah animasi. |
+| d. Perpindahan dan perubahan **dipilih** | [Enemy.Update](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L56) dan [Projectile.Update](Assets/_Project/Scripts/Gameplay/Projectile.cs#L45) menggunakan `Vector3.MoveTowards`. `BaseTower.Update` memakai `Quaternion.Slerp` dan [ScaleVisual](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L59) mengubah skala. | Musuh berbelok di waypoint, turret mengikuti target, dan model membesar singkat saat dibangun atau ditingkatkan. |
+| e. Physics **alternatif** | [BaseTower.Initialize](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L28) dan `Nexus.Awake` mengatur `isKinematic` dan mematikan gravitasi. `Physics.OverlapSphere` mencari sasaran area. | Gerakan lintasan diatur kode. Peran fisika di sini adalah mendeteksi interaksi dan mencari objek sekitar. |
+| f. Audio **perlu klip** | [AudioManager.Awake](Assets/_Project/Scripts/Core/AudioManager.cs#L30) membuat dua `AudioSource`. `OnSceneLoaded`, `SetBossMusic` dan `PlaySfx` mengatur pemutaran. [SettingsUI](Assets/_Project/Scripts/UI/SettingsUI.cs#L17) menghubungkan kontrol. | Setelah slot terisi, dengarkan perpindahan musik, tembakan, dan suara UI. Uji kedua slider serta Mute. |
+| g. Coroutine | [WaveSpawner.Countdown](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L125), [ElementalHandler.Burn](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L169), [BossEnemy.ArcaneSurge](Assets/_Project/Scripts/Gameplay/Enemies/BossEnemy.cs#L24). | Jeda menghentikan waktu pertempuran. `AudioManager.SaveAfterDelay` memakai waktu nyata sehingga pengaturan tetap tersimpan saat jeda. |
+| h. User Interface | [HUDManager.OnEnable dan OnDisable](Assets/_Project/Scripts/UI/HUDManager.cs#L27), [NodeUI.Refresh](Assets/_Project/Scripts/UI/NodeUI.cs#L79), [ResultUI.Show](Assets/_Project/Scripts/UI/ResultUI.cs#L34). | Tunjukkan saldo, tombol nonaktif saat Mana kurang, label MAX di level 3, dan panel hasil. |
+| i. Scene flow | [SceneController.LoadStage dan Load](Assets/_Project/Scripts/Core/SceneController.cs#L32) memeriksa akses dan scene terdaftar. [EditorBuildSettings](ProjectSettings/EditorBuildSettings.asset) menyimpan urutannya. | `MainMenu → LevelSelect → Stage01/02/03`. Pause, Guide, Settings dan hasil adalah panel. Uji **Next Stage**, **Replay**, **Retry** dan kembali ke menu. |
+| j. Data persistence | [SaveSystem](Assets/_Project/Scripts/Core/SaveSystem.cs#L19) membaca JSON, `RecordVictory` mencatat hasil, dan `Save` menulis berkas sementara sebelum mengganti berkas lama. | Menang, tutup aplikasi, buka lagi. Bintang, rekor, stage terbuka, volume, mute dan pilihan layar tetap tersedia. |
+
+## Enam pola arsitektur
+
+**Alur satu tembakan.** [GameManager.Start](Assets/_Project/Scripts/Core/GameManager.cs#L22) memasang pendengar sebelum memulai ekonomi dan gelombang. Ketika musuh masuk jangkauan, `BaseTower.PickTarget` mengutamakan indeks waypoint paling maju, lalu jarak tersisa terpendek ke waypoint berikutnya. `Attack → Fire → Projectile.Launch` mengirim peluru. Saat mengenai musuh, [Enemy.ReceiveHit](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L82) memproses elemen lalu damage dasar. Kematian menghasilkan event melalui `WaveSpawner.Resolve`. `GameManager.RewardKill` membayar Mana dan skor. Jalur musuh lolos memanggil `DamageNexus`.
+
+| Pola | Cara kerja dan alasan teknis |
+|---|---|
+| 1. Component-Based Design | `Enemy.Initialize` mengambil [ElementalHandler](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L25) pada musuh yang sama. Tiap musuh punya aura, timer, dan cooldown sendiri. Pemisahan ini memungkinkan aturan reaksi berubah tanpa mengubah gerak di `Enemy.Update`. |
+| 2. Inheritance dan polymorphism | [BaseTower.Fire](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L130) membagi alur peluncuran. [FrostSpireTower](Assets/_Project/Scripts/Gameplay/Towers/FrostSpireTower.cs), [EmberMortarTower](Assets/_Project/Scripts/Gameplay/Towers/EmberMortarTower.cs) dan [StormObeliskTower](Assets/_Project/Scripts/Gameplay/Towers/StormObeliskTower.cs) mengisi `Attack`. Ember meneruskan radius ledakan. `BossEnemy` mewarisi gerak dan HP dari `Enemy`, lalu mengkhususkan `Configure`, `OnSpawn` dan `OnSurvivedHit`. Ini menjaga satu aturan dasar untuk target dan kematian. |
+| 3. ScriptableObject | [TowerDataSO.GetLevel](Assets/_Project/Scripts/Data/TowerDataSO.cs#L82) menyediakan statistik per level. [WaveDataSO](Assets/_Project/Scripts/Data/WaveDataSO.cs) menyimpan grup, interval, bonus dan bos. [ReactionConfigSO](Assets/_Project/Scripts/Data/ReactionConfigSO.cs) menyimpan parameter reaksi. Desainer bisa mengubah nilai bersama di Inspector. HP saat ini dan level tiap menara tetap milik objek yang bermain. |
+| 4. Object pooling | [ObjectPool.Get dan Release](Assets/_Project/Scripts/Core/ObjectPool.cs#L19) memakai `Queue<GameObject>` untuk objek tersedia dan `HashSet<GameObject>` untuk objek yang sedang dipakai. Pool membuat peluru saat stok kosong. Setelah kembali, [Projectile.ResetForPool](Assets/_Project/Scripts/Gameplay/Projectile.cs#L84) membersihkan target, data dan daftar korban. Ini mengurangi pembuatan berulang dan mencegah peluru yang sama dipinjam dua kali. |
+| 5. Observer Pattern | `EconomyManager.OnManaChanged` memicu pembaruan HUD dan pilihan node. `BuildNode.OnNodeSelected` dan `OnSelectionCleared` mengendalikan [NodeUI](Assets/_Project/Scripts/UI/NodeUI.cs#L39). [BossHealthBarUI](Assets/_Project/Scripts/UI/BossHealthBarUI.cs#L24) mengikuti event bos. UI berlangganan saat aktif dan melepasnya saat nonaktif. Logika permainan tetap bisa berjalan tanpa mencari label tiap frame. |
+| 6. Serialisasi JSON | [SaveData dan StageSaveData](Assets/_Project/Scripts/Data/StageSaveData.cs) menyimpan nilai sederhana yang bisa diproses `JsonUtility`. [SaveSystem.RecordVictory](Assets/_Project/Scripts/Core/SaveSystem.cs#L48) mengambil nilai maksimum skor dan bintang secara terpisah. Skor tinggi dan bintang terbaik dapat berasal dari sesi berbeda. Berkas dapat dibaca untuk diagnosis, tetapi pemain juga dapat mengeditnya. |
+
+[GameManager.Finish](Assets/_Project/Scripts/Core/GameManager.cs#L73) memeriksa `IsFinished`, mengembalikan waktu ke 1×, menghentikan spawner, mencatat kemenangan dan mengirim `OnGameEnded`. **20 HP memberi 3 bintang, 11–19 memberi 2, 1–10 memberi 1, dan 0 berarti kalah.** Kekalahan tidak menimpa rekor. Stage ketiga menyembunyikan **Next Stage**.
+
+## Reaksi elemen
+
+**Yang simetris adalah jenis reaksi.** [ElementalHandler.ApplyHit](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L31) memeriksa elemen yang tidak ada dalam pasangan. Ketika dua elemen berbeda sudah diketahui, ketiadaan Storm berarti Frost dan Ember. Ketiadaan Ember berarti Frost dan Storm. Kombinasi tersisa adalah Ember dan Storm. Cara ini berlaku untuk tepat tiga elemen.
+
+1. Serangan pertama menempelkan aura selama **4 detik**. Serangan sejenis memperbarui timer. Aura yang habis kembali ke `None`.
+2. Serangan berbeda saat aura masih aktif mengunci nomor frame, memulai cooldown **1,2 detik per musuh**, lalu mengosongkan aura sebelum menjalankan reaksi. Selama kunci aktif, damage dasar serta efek dasar Frost atau Ember tetap diproses, tetapi aura baru tidak terpasang.
+3. [ReactionConfig](Assets/_Project/Data/Reactions/ReactionConfig.asset) menentukan damage reaksi dari level **serangan kedua**. Contoh pada target yang cukup kuat, Frost Lv.1 disusul Ember Lv.3 menghasilkan tambahan **210**. Urutan sebaliknya menghasilkan **75**. Keduanya tetap Thermal Shatter. Angka ini belum termasuk damage dasar dan Burn.
+
+| Pasangan dalam urutan mana pun | Hasil pada level pemicu 1 / 2 / 3 | Rincian implementasi |
+|---|---|---|
+| Frost + Ember | **Thermal Shatter** memberi 75 / 130 / 210 pada satu target. | `ClearChill` menghentikan perlambatan. Burn memiliki timer sendiri. Muncul `SHATTER!` dan partikel jika prefab tersedia. |
+| Frost + Storm | **Superconduct** memberi 35 / 60 / 95 per sasaran. | [Superconduct](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L97) mencari tetangga terdekat dalam radius 3,2 dari korban terakhir. Batas 3 / 4 / 5 sasaran **termasuk korban pertama** ditentukan oleh level Storm, meski Storm datang lebih dahulu. |
+| Ember + Storm | **Overload** memberi 30 / 55 / 90 per sasaran. | [Overload](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L135) berpusat pada korban awal, radius 2,6. Stun berlangsung 0,5 / 0,65 / 0,8 detik. Setiap korban dihitung sekali. |
+
+**Contoh untuk bos.** [BossEnemy](Assets/_Project/Scripts/Gameplay/Enemies/BossEnemy.cs#L8) mengalikan kekuatan slow dan durasi stun dengan 0,5. Frost Lv.3 memperlambat bos 22,5% dan Overload Lv.3 memberi stun 0,4 detik. `ArcaneSurge` membersihkan efek dan menaikkan kecepatan menjadi 1,5× selama 2,5 detik. [ClearEffects](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L224) mempertahankan cooldown reaksi selama pemilik masih hidup.
+
+Jika bos **masih hidup dan HP turun di bawah 50%**, `OnSurvivedHit` memanggil Wisp satu kali. Jumlahnya 3, 4, 4, dan 5 sesuai urutan kemunculan bos. [Enemy.Initialize](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L29) membuat hadiah Mana panggilan menjadi 0. Skor Wisp tetap berlaku. `WaveSpawner` menunggu semua panggilan selesai meski bos sudah mati.
+
+## Latihan interview
+
+Saat menjawab, sebutkan perubahan kode, tunjukkan akibatnya di layar, lalu jelaskan penyebabnya.
+
+| Pertanyaan | Jawaban yang dapat diuji |
+|---|---|
+| 1. Apa yang terjadi jika pengecekan `IsPointerOverGameObject` di `BuildNode.LateUpdate` dihapus? | Klik HUD juga dapat mencapai `SelectAt`. Node di balik tombol bisa terpilih, atau seleksi yang sedang terbuka bisa terhapus saat raycast tidak menemukan node. |
+| 2. Bagaimana jika `BoxCollider` node dijadikan trigger? | `BuildNode.SelectAt` menggunakan `QueryTriggerInteraction.Ignore`. Node masih terlihat tetapi klik 3D tidak memilihnya. Collider trigger justru diperlukan untuk sensor menara. |
+| 3. Mengapa menara bisa gagal menembak setelah model diganti? | `BaseTower.OnTriggerEnter` meminta `SphereCollider` dengan komponen `Enemy` pada objek collider yang sama. Memindahkan collider musuh ke child tanpa `Enemy` membuat musuh gagal masuk daftar kandidat. |
+| 4. Bagaimana jika `BaseTower.ApplyLevel` tidak memperbarui `sensor.radius`? | Statistik dan lingkaran `BuildNode.ShowRange` dapat menunjukkan jarak baru, sedangkan deteksi dan `PickTarget` masih memakai jangkauan lama. Uji dengan musuh di antara kedua radius. |
+| 5. Mengapa biaya harus diperiksa di `BuildNode.TryBuild` meski tombol sudah dinonaktifkan? | Tombol angka juga memanggil metode ini. [EconomyManager.TrySpend](Assets/_Project/Scripts/Core/EconomyManager.cs#L19) menolak saldo kurang sebelum `Instantiate`. Jika pemeriksaan dilewati, jalur keyboard bisa membangun gratis. |
+| 6. Apa akibat menghapus `inUse.Remove` sebagai syarat di `ObjectPool.Release`? | Pelepasan ganda dapat memasukkan referensi yang sama dua kali ke antrean. Dua tembakan berikutnya bisa berbagi objek dan `Projectile.Launch` kedua menimpa target pertama. |
+| 7. Apa akibat menghilangkan `victims.Clear()` dari `Projectile.ResetForPool`? | [Projectile.Explode](Assets/_Project/Scripts/Gameplay/Projectile.cs#L68) dapat memproses musuh yang masih hidup dari ledakan sebelumnya meskipun kini di luar radius. |
+| 8. Apa yang berubah jika `reactionCooldown` diatur ke 0? | Perlindungan jangka waktu 1,2 detik hilang setelah coroutine dilanjutkan. `reactionFrame` masih menolak reaksi kedua dalam frame yang sama. Uji beberapa menara cepat pada satu Golem. |
+| 9. Mengapa menyimpan `stormTargets` sebelum memeriksa pasangan? | Storm bisa menjadi serangan pertama. Tanpa penyimpanan itu, Frost yang memicu Superconduct kemudian tidak mengetahui batas lompatan dari Storm. Contoh Storm Lv.3 lalu Frost Lv.1 dapat mengenai sampai lima musuh dengan tambahan 35 per musuh. |
+| 10. Bagaimana jika `WaveSpawner.Resolve` tidak menghapus musuh dari `active`? | `RunWaves` menunggu selama jumlah anggota masih positif. Model terakhir bisa sudah hilang tetapi bonus, gelombang berikutnya dan kemenangan tidak pernah diproses. |
+| 11. Apa akibat menghapus pelepasan event di `NodeUI.OnDisable`? | Event statis `BuildNode` dapat tetap memegang referensi panel lama. Seleksi berikutnya dapat memanggil fungsi dua kali atau menyentuh komponen yang sudah dihancurkan. |
+| 12. Apa akibat menghapus reset waktu di `SceneController.Load`? | `Restart Stage` dari Pause dapat membuka stage baru dengan `Time.timeScale` masih 0. Hitung mundur dan gerakan berhenti. `GameManager.Finish` membantu saat menang atau kalah, tetapi jalur restart dari Pause tidak melewati `Finish`. |
+| 13. Apa akibat mengganti `Mathf.Max` dengan penugasan langsung di `SaveSystem.RecordVictory`? | Mengulang stage dengan 1 bintang dapat menimpa catatan 3 bintang. Mengulangi dengan skor rendah juga dapat menghapus rekor jika skor langsung ditimpa. |
+
+## Pemeriksaan Inspector
+
+### Memeriksa hubungan objek
+
+Gunakan [Stage01](Assets/_Project/Scenes/Stage01.unity) sebagai contoh. [Wizard](Assets/_Project/Scripts/Editor/AetherfallSetupWizard.cs#L70) membuat aset yang belum ada dan melewati scene yang sudah tersimpan. Menjalankan **Tools → Aetherfall → Setup Prototype** lagi tidak otomatis memperbaiki referensi yang dilepas pada scene lama.
+
+| Objek | Periksa di Inspector | Gejala jika keliru |
+|---|---|---|
+| `Stage Systems` | `GameManager` merujuk ke `EconomyManager`, `Nexus` dan `WaveSpawner`. Nomor stage sesuai scene. `ObjectPool.prefab` menunjuk [Projectile](Assets/_Project/Prefabs/Projectiles/Projectile.prefab). | Saldo awal salah, stage gagal mulai, atau peluru gagal dibuat. |
+| `Route` dan `WaveSpawner` | `WaypointPath.points` berurutan dari gerbang ke Nexus. Periksa [aset wave](Assets/_Project/Data/Waves), reaksi, Shatter, Lightning, serta prefab bos dan panggilan pada wave bos. | `WaveSpawner.ValidWave` menolak grup tidak valid. Posisi atau urutan titik salah mengubah jalur musuh. |
+| `Build Nodes` | Pada **instance dalam scene**, sambungkan `game` dan `projectilePool`. Prefab node menyediakan tiga menara, `rangeIndicator` dan `BoxCollider`. Tiap menara memakai [data](Assets/_Project/Data/Towers) dengan elemen yang sesuai. | Klik, pilihan menara, atau transaksi gagal. Referensi ke sistem scene memang diisi pada instance. |
+| `Canvas` dan `EventSystem` | Satu `InputSystemUIInputModule`, `GraphicRaycaster`, skala 1920 × 1080, kamera bertag `MainCamera`. Periksa `HUDManager.enemyUIPrefab`, `textPrefab`, `BossHealthBarUI.spawner`, panel hasil dan jeda. | Klik tidak diterima, bar hilang, atau panel tidak muncul kembali. Pengendali panel harus tetap aktif saat child disembunyikan. |
+
+### Mengganti model Visual
+
+1. Impor model 3D ke [Art/Models](Assets/_Project/Art/Models). Untuk model buatan AI, ekspor ke FBX atau gunakan format yang sudah bisa diimpor proyek. Buka prefab terkait di [Prefabs](Assets/_Project/Prefabs) dalam Prefab Mode.
+2. Pertahankan root, script, collider, `Rigidbody` dan child bernama persis `Visual`. Tempatkan model di bawah `Visual`. Lepas hanya mesh placeholder yang digantikan. Sesuaikan pivot, rotasi dan skala pada model. Arah depan mengikuti sumbu lokal +Z.
+3. Pada menara, pertahankan child `Turret` dan `Muzzle` atau hubungkan kembali `BaseTower.turret` dan `muzzle`. Pada proyektil, `Projectile.Awake` mengambil renderer di bawah `Visual`. Periksa warna elemen setelah material diganti.
+4. Simpan prefab dan uji di stage. Pastikan proyektil keluar dari ujung senjata, lingkaran tetap sesuai jangkauan, HP terlihat di atas musuh, dan animasi pembesaran tidak mengubah collider root.
+
+### Memasang audio
+
+1. Impor musik ke [Audio/BGM](Assets/_Project/Audio/BGM) dan efek ke [Audio/SFX](Assets/_Project/Audio/SFX). Gunakan klip yang boleh didistribusikan bersama game.
+2. Buka **Assets → _Project → Prefabs → Environment → AudioManager** di luar Play Mode. Isi `BGM_Menu` dan `BGM_Gameplay`. `BGM_Boss` opsional karena `SetBossMusic` dapat memakai musik permainan. Simpan prefab agar semua scene memakai referensi yang sama.
+3. Untuk demo awal, isi `SFX_UI_Click`, `SFX_UI_WaveStart`, `SFX_Tower_Build`, `SFX_Atk_Frost` dan `SFX_React_Shatter`. Lengkapi slot serangan lain, ekonomi, musuh, Nexus, bos, kemenangan dan kekalahan sesuai nama di Inspector.
+4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
+
+## Pengujian dan build Windows
+
+### Hasil audit 17 Desember 2026
+
+Versi permainan yang diuji adalah revisi Git `f2d62a4`, dengan tombol mulai lebih awal tanpa bonus Mana. Pengujian otomatis memakai skrip sementara dan progres terpisah di Editor. Angka di bawah berasal dari satu rangkaian uji. Skor dapat berubah mengikuti strategi pemain.
+
+| Lingkup | Bukti | Batas pemeriksaan |
+|---|---|---|
+| Editor | **466 pemeriksaan lulus**. Lima scene aktif dan berurutan, 15 prefab, 3 aset menara, 17 aset gelombang serta 1 konfigurasi reaksi. Jumlah musuh reguler, interval, bonus dan empat konfigurasi bos sesuai tabel rancangan. | Referensi valid tidak membuktikan audio terdengar. Slot klip diperiksa terpisah. |
+| Play Mode | **82 pemeriksaan lulus** pada simulasi tiga stage. Jeda dipotong 17 kali tanpa perubahan Mana. Pengujian juga mencakup perpindahan stage, pembacaan ulang 9/9 bintang dari JSON, kalah di gelombang 3 tanpa menara, Retry, Pause, 2× dan kembali ke menu. | Simulasi dipercepat 9× melalui skrip uji. Kecepatan yang tersedia bagi pemain adalah 1× dan 2×. |
+| Uji komponen | **35 pemeriksaan lulus**. Keenam urutan pasangan, pengulangan elemen, kunci reaksi, pemakaian ulang peluru, transaksi dan kontrol audio diuji. | Sumber audio diuji dengan buffer sementara tanpa suara. Kualitas dan pemutaran klip game tetap perlu diperiksa. |
+| Build Windows x64 | **Succeeded**, 0 error dan 510 peringatan shader. Sebanyak 509 terkait Sentis, termasuk 460 dari `ConvGeneric`, dan 1 dari TextMeshPro. Console Editor setelah Play Mode menunjukkan 0 error dan 0 peringatan. | Hasil Console sesi bermain dan laporan kompilasi build dicatat terpisah. Periksa ulang shader pada komputer tujuan. |
+| Aplikasi Windows | `Aetherfall.exe` dibuka. Pada Stage 3 terlihat transisi gelombang 1 ke 2, musuh bergerak, menara aktif, bar HP, aura, perubahan skor dan panel pembangunan. | Uji penuh 17 gelombang dilakukan di Editor. Versi Windows masih perlu pengujian akhir setelah audio terpasang. |
+
+| Simulasi | Reguler | Bos | Wisp panggilan | Total dikalahkan | HP akhir | Skor | Bintang |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stage01 | 62 | 1 | 3 | 66 | 20 | 2.215 | 3 |
+| Stage02 | 112 | 1 | 4 | 117 | 20 | 3.460 | 3 |
+| Stage03 | 200 | 2 | 9 | 211 | 20 | 6.415 | 3 |
+
+**Diagnosis Windows.** Build uji lokal berada di `Builds/UCP3-Check-f2d62a4/Aetherfall.exe`. Judul jendela mengikuti Product Name, yaitu `game ucel`. Saat startup, `Player.log` mencatat kegagalan kueri Direct3D 12 untuk `info queue` dengan kode `0x80004002`. Permainan tetap berjalan pada sesi yang diamati. Jika tampilan bermasalah di komputer tujuan, periksa `Player.log` di folder yang sama dengan berkas progres dan ulangi pengujian pada perangkat tersebut.
+
+### Uji cepat yang dapat diulang
+
+Gunakan progres uji. Berkasnya berada di `Application.persistentDataPath/aetherfall.json`. Dengan pengaturan proyek saat audit, lokasi Windows adalah `%USERPROFILE%\AppData\LocalLow\DefaultCompany\game ucel\aetherfall.json`. Editor dan aplikasi dapat memakai berkas yang sama. Bila perlu menguji reset, tutup game dan salin berkas progres lebih dahulu. Perubahan **Company Name** atau **Product Name** dapat mengubah lokasi simpanan.
+
+| Langkah | Hasil yang diharapkan |
+|---|---|
+| 1. Buka MainMenu, Guide, Settings, lalu Level Select dengan progres baru. | Teks terbaca, Guide bisa ditutup, total 0/9, hanya Stage01 dapat dimainkan. |
+| 2. Masuk Stage01. Bandingkan mulai lebih awal dan menunggu 10 detik pada sesi baru tanpa menara. | Kedua jalur memulai gelombang pertama dengan 200 Mana dan 0 skor. Tombol menghilang setelah gelombang dimulai. |
+| 3. Sebelum musuh mati, bangun Frost, naikkan ke Lv.2, coba naikkan lagi, lalu jual. | Mana **200 → 130 → 45**. Biaya berikutnya 130 sehingga transaksi ditolak. Penjualan mengembalikan 109 dan saldo menjadi **154**. |
+| 4. Ulangi stage dan jalankan demo dua menara. Coba pertukaran salah satu elemen dengan Storm. | Periksa **SHATTER!**, **SUPERCONDUCT!** atau **OVERLOAD!** sesuai pasangan. Musuh yang masih hidup memperlihatkan bar HP. |
+| 5. Klik node, tekan Esc dua kali, buka Settings dari Pause, lalu lanjutkan pada 2×. | Esc pertama menutup panel node, Esc kedua menjeda. Reset Progress tersembunyi saat bermain. Resume mengembalikan kecepatan. |
+| 6. Biarkan musuh lolos hingga kalah. Tekan Retry. | Nexus jatuh sekali. HP kembali 20/20, saldo sesuai stage, dan kecepatan 1×. Rekor lama tetap tersimpan. |
+| 7. Pada gelombang bos, lewati ambang setengah HP dan selesaikan stage. | Banner mendahului bos. Garis 50% terlihat. Panggilan hanya sekali jika bos bertahan melewati ambang. Tidak ada Mana dari Wisp panggilan. Kemenangan menunggu seluruh musuh selesai. |
+| 8. Pilih Next Stage, lalu kembali ke daftar stage. Tutup dan buka lagi aplikasi. | Stage yang dibuka, bintang dan rekor tetap ada. Kemenangan di Stage03 tidak menampilkan Next Stage. |
+| 9. Pada progres uji di MainMenu, pilih Reset Progress. Batalkan dahulu lalu ulangi dengan konfirmasi. | Batal tidak mengubah data. Konfirmasi mengembalikan progres ke Stage01 dan 0/9 sambil mempertahankan preferensi audio dan layar. |
+| 10. Ulangi alur utama dari folder build pada komputer Windows tujuan. | Periksa klik, keyboard, resolusi, audio, fullscreen, jeda, Retry dan Quit. Tidak ada objek merah muda, label terpotong, atau error yang menghentikan sesi. |
+
+### Membuat build untuk dikumpulkan
+
+1. Pastikan scene tersimpan, Console bebas error kompilasi dan AudioManager sudah berisi klip. Versi audit memakai **Input System 1.20.0**, **uGUI 2.6.0** dan TMP Essentials. Berkas scene sudah termasuk dalam repositori.
+2. Pilih **File → Build Profiles → Windows**, arsitektur **x86_64**. Periksa daftar scene aktif secara berurutan **MainMenu → LevelSelect → Stage01 → Stage02 → Stage03**. MainMenu harus berada di indeks 0. Hindari memasukkan SampleScene.
+3. Gunakan build tanpa **Development Build** untuk pengumpulan. Pilih folder baru, misalnya `Builds/Windows/Aetherfall.exe`. Jalankan aplikasi yang dihasilkan dan ulangi uji cepat. [SceneController.SetFullscreen](Assets/_Project/Scripts/Core/SceneController.cs#L19) hanya mengubah mode layar di luar Editor. Uji juga tombol Quit di aplikasi Windows.
+4. Distribusikan satu folder lengkap berisi `Aetherfall.exe`, `Aetherfall_Data`, `UnityPlayer.dll`, `MonoBleedingEdge` dan dependensi lain yang dihasilkan Unity. Keluarkan folder `*_BackUpThisFolder_ButDontShipItWithYourGame` dari arsip distribusi. Ekstrak salinan arsip ke lokasi baru dan coba jalankan.
+5. Folder `Builds/` diabaikan oleh [Git](.gitignore). Saat mengumpulkan, sertakan juga tautan atau berkas game yang dapat dimainkan. Audit ini belum mencakup publikasi atau pengumpulan ke MyKlass.
+
+## Pengumpulan UCP 3
+
+Rujukan penilaian adalah **Panduan UCP akhir Game Development 2026-2027.docx**, bagian Aturan Umum, Aturan Pengumpulan dan Kriteria Penilaian. UCP 3 berbobot **45%** dari nilai mata kuliah. Game ini memakai Unity 3D, satu pemain dan waktu nyata. Tujuan, tantangan, mekanik inti dan kondisi akhir dapat diperagakan dalam satu sesi. Panduan tidak memberi bobot pada kualitas artistik.
+
+| Kriteria | Bobot maksimum | Persiapan |
+|---|---:|---|
+| Running, kelompok | 15 | Tunjukkan aplikasi Windows dapat dibuka dan dimainkan. Uji dari folder distribusi lengkap. |
+| Kelengkapan, kelompok | 20 | Peragakan awal, akhir, seluruh materi yang dipilih dan audio yang terdengar. Selesaikan slot audio terlebih dahulu. |
+| Kompleksitas, kelompok | 30 | Jelaskan masalah yang ditangani tiap pola. Contohkan penggunaan ulang peluru dan penentuan pasangan reaksi. Panjang skrip tidak menjadi ukuran. |
+| Pemahaman, individu | 35 | Setiap anggota menjelaskan alur kode, komponen, alasan, serta konsekuensi satu perubahan sambil membuka metode yang relevan. |
+
+**Daftar periksa kelompok**
+
+- [ ] Cocokkan nama GitHub/laporan dengan **nama kelompok resmi**. Nama repositori saat audit adalah `project-game-ucel`. Kesesuaian nama kelompok belum dapat dipastikan. Panduan menyatakan salah nama membuat pengumpulan belum sah.
+- [ ] Gunakan satu GitHub/laporan resmi untuk kelompok. Siapkan laporan dan pastikan kode sumber dapat diakses melalui GitHub atau laporan. Dua atau lebih GitHub/laporan dengan format nama kelompok membuat semuanya belum sah.
+- [ ] Publikasikan game desktop yang sudah diuji. Sertakan GitHub/laporan beserta tautan atau berkas game di **MyKlass**. Periksa akses tautan dari akun penerima yang berwenang.
+- [ ] Daftar dan ikuti interview hari Rabu. Aturan umum meminta pengumpulan paling lambat Minggu sebelumnya pukul 24.00 WIB. Untuk interview **Rabu, 30 Desember 2026**, batas khusus sekaligus tenggat paling akhir adalah **Minggu, 27 Desember 2026 pukul 18.00 WIB**. Panduan menetapkan nilai 0 jika melewati batas akhir.
