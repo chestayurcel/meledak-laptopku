@@ -4,7 +4,22 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 026a1a6406c061a46a5fd492e8bd67d3
+  - enabled: 1
+    path: Assets/_Project/Scenes/LevelSelect.unity
+    guid: 6370478d9f650be43902bfb97f969a5c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Stage01.unity
+    guid: 8678d3a2ea32ddd46ab5de2da3f1cde9
+  - enabled: 1
+    path: Assets/_Project/Scenes/Stage02.unity
+    guid: 0fe42620fa5e5bc478d6495ee08e67aa
+  - enabled: 1
+    path: Assets/_Project/Scenes/Stage03.unity
+    guid: 5787b027d4507c04ea2942f95932f948
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}

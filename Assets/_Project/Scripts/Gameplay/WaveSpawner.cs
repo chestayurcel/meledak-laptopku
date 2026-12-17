@@ -7,7 +7,6 @@ namespace Aetherfall
 {
     public sealed class WaveSpawner : MonoBehaviour
     {
-        public const int EarlyBonus = 15;
         public const int CountdownSeconds = 10;
 
         public WaypointPath path;
@@ -77,7 +76,6 @@ namespace Aetherfall
         {
             if (!CanStartEarly || Time.timeScale == 0f) return false;
             SecondsRemaining = 0;
-            economy.AddMana(EarlyBonus);
             OnWaveCountdownChanged?.Invoke(0);
             return true;
         }

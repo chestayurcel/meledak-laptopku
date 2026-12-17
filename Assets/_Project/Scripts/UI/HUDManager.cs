@@ -16,8 +16,7 @@ namespace Aetherfall
         private void Awake()
         {
             UIControls.ScaleCanvas(this);
-            UIControls.Bind(startEarly, $"Start Wave Early  (+{WaveSpawner.EarlyBonus} Mana)",
-                () => game.spawner.StartWaveEarly());
+            UIControls.Bind(startEarly, "Start Wave Early", () => game.spawner.StartWaveEarly());
             UIControls.Bind(speed, "1x", BuildNode.ToggleSpeed);
             UIControls.Bind(pause, "Pause", BuildNode.TogglePause);
             reactions.text = GuideUI.ReactionList(false);

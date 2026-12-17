@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96e12294d3bcc21479798380ddfa7758, type: 3}
+  m_Name: Stage01_Wave02
+  m_EditorClassIdentifier: Assembly-CSharp::Aetherfall.WaveDataSO
+  groups:
+  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
+    count: 6
+  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
+    count: 5
+  spawnInterval: 1.3
+  manaBonus: 35
+  boss:
+    prefab: {fileID: 0}
+    maxHealth: 2600
+    nexusDamage: 5
+    spawnDelay: 2.5
+    surgeInterval: 8
+    summonPrefab: {fileID: 0}
+    summonCount: 3

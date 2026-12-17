@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84c19c48f8955e04d89fdd0876055bca, type: 3}
+  m_Name: EmberMortar
+  m_EditorClassIdentifier: Assembly-CSharp::Aetherfall.TowerDataSO
+  element: 2
+  displayName: Ember Mortar
+  level1:
+    cost: 100
+    sellValue: 70
+    damage: 22
+    fireInterval: 1.5
+    range: 6
+    slowFraction: 0
+    slowDuration: 0
+    burnDamagePerSecond: 6
+    burnDuration: 4
+    splashRadius: 2.2
+    superconductTargets: 0
+  level2:
+    cost: 120
+    sellValue: 154
+    damage: 38
+    fireInterval: 1.4
+    range: 6.7
+    slowFraction: 0
+    slowDuration: 0
+    burnDamagePerSecond: 10
+    burnDuration: 4
+    splashRadius: 2.7
+    superconductTargets: 0
+  level3:
+    cost: 180
+    sellValue: 280
+    damage: 62
+    fireInterval: 1.25
+    range: 7.5
+    slowFraction: 0
+    slowDuration: 0
+    burnDamagePerSecond: 16
+    burnDuration: 4.5
+    splashRadius: 3.3
+    superconductTargets: 0
