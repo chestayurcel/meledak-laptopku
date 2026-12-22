@@ -44,9 +44,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f7d6df5de9b18a4f8886243c750e1da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aetherfall.AudioManager
-  BGM_Menu: {fileID: 0}
-  BGM_Gameplay: {fileID: 0}
-  BGM_Boss: {fileID: 0}
+  BGM_Menu: {fileID: 8300000, guid: 7f8309b857bdaed4799f801617fadfac, type: 3}
+  BGM_Gameplay: {fileID: 8300000, guid: 39ed4735292186f4993188543c776afc, type: 3}
+  BGM_Boss: {fileID: 8300000, guid: d354a1d0929fbd24595d4c644e264e44, type: 3}
   SFX_UI_Click: {fileID: 0}
   SFX_UI_Error: {fileID: 0}
   SFX_UI_WaveStart: {fileID: 0}

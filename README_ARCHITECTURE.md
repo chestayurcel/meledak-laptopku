@@ -2,7 +2,7 @@
 
 **Tujuan pemain** adalah mempertahankan Arcane Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
 
-**Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. **Audio masih perlu dilengkapi sebelum pengumpulan.** Pada prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab), tiga slot musik dan 20 slot efek suara masih kosong. Audio termasuk materi wajib, jadi siapkan contoh suara yang dapat didengar saat demo.
+**Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. Setelah audit, tiga lagu untuk menu, permainan dan bos dipasang pada prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab). Sebanyak 20 slot efek suara masih kosong.
 
 [Demo](#demo-dua-menit) · [Materi a sampai j](#pemetaan-materi-ucp-3) · [Arsitektur](#enam-pola-arsitektur) · [Reaksi](#reaksi-elemen) · [Latihan interview](#latihan-interview) · [Inspector](#pemeriksaan-inspector) · [Pengujian](#pengujian-dan-build-windows) · [Pengumpulan](#pengumpulan-ucp-3)
 
@@ -33,7 +33,7 @@ Panduan UCP 3 mengizinkan kelompok memilih salah satu dari **d** dan **e**. Proy
 | c. Instantiate dan Destroy | [BuildNode.TryBuild dan TrySell](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L158) membuat dan menjual menara. [WaveSpawner.Spawn](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L150) membuat musuh. [Enemy.Despawn](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L110) menjadwalkan penghapusan. | Amati Hierarchy saat menara dibuat, dijual, dan musuh mati. [FloatingText.FloatUp](Assets/_Project/Scripts/UI/FloatingText.cs#L24) juga menghapus teks setelah animasi. |
 | d. Perpindahan dan perubahan **dipilih** | [Enemy.Update](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L56) dan [Projectile.Update](Assets/_Project/Scripts/Gameplay/Projectile.cs#L45) menggunakan `Vector3.MoveTowards`. `BaseTower.Update` memakai `Quaternion.Slerp` dan [ScaleVisual](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L59) mengubah skala. | Musuh berbelok di waypoint, turret mengikuti target, dan model membesar singkat saat dibangun atau ditingkatkan. |
 | e. Physics **alternatif** | [BaseTower.Initialize](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L28) dan `Nexus.Awake` mengatur `isKinematic` dan mematikan gravitasi. `Physics.OverlapSphere` mencari sasaran area. | Gerakan lintasan diatur kode. Peran fisika di sini adalah mendeteksi interaksi dan mencari objek sekitar. |
-| f. Audio **perlu klip** | [AudioManager.Awake](Assets/_Project/Scripts/Core/AudioManager.cs#L30) membuat dua `AudioSource`. `OnSceneLoaded`, `SetBossMusic` dan `PlaySfx` mengatur pemutaran. [SettingsUI](Assets/_Project/Scripts/UI/SettingsUI.cs#L17) menghubungkan kontrol. | Setelah slot terisi, dengarkan perpindahan musik, tembakan, dan suara UI. Uji kedua slider serta Mute. |
+| f. Audio | [AudioManager.Awake](Assets/_Project/Scripts/Core/AudioManager.cs#L30) membuat dua `AudioSource`. `OnSceneLoaded`, `SetBossMusic` dan `PlaySfx` mengatur pemutaran. [SettingsUI](Assets/_Project/Scripts/UI/SettingsUI.cs#L17) menghubungkan kontrol. | Uji **Music** dan **Mute** di menu. Dengarkan pergantian lagu saat masuk stage dan saat bos muncul. Slider **Effects** baru terdengar setelah klip efek terpasang. |
 | g. Coroutine | [WaveSpawner.Countdown](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L125), [ElementalHandler.Burn](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L169), [BossEnemy.ArcaneSurge](Assets/_Project/Scripts/Gameplay/Enemies/BossEnemy.cs#L24). | Jeda menghentikan waktu pertempuran. `AudioManager.SaveAfterDelay` memakai waktu nyata sehingga pengaturan tetap tersimpan saat jeda. |
 | h. User Interface | [HUDManager.OnEnable dan OnDisable](Assets/_Project/Scripts/UI/HUDManager.cs#L27), [NodeUI.Refresh](Assets/_Project/Scripts/UI/NodeUI.cs#L79), [ResultUI.Show](Assets/_Project/Scripts/UI/ResultUI.cs#L34). | Tunjukkan saldo, tombol nonaktif saat Mana kurang, label MAX di level 3, dan panel hasil. |
 | i. Scene flow | [SceneController.LoadStage dan Load](Assets/_Project/Scripts/Core/SceneController.cs#L32) memeriksa akses dan scene terdaftar. [EditorBuildSettings](ProjectSettings/EditorBuildSettings.asset) menyimpan urutannya. | `MainMenu → LevelSelect → Stage01/02/03`. Pause, Guide, Settings dan hasil adalah panel. Uji **Next Stage**, **Replay**, **Retry** dan kembali ke menu. |
@@ -112,14 +112,30 @@ Gunakan [Stage01](Assets/_Project/Scenes/Stage01.unity) sebagai contoh. [Wizard]
 3. Pada menara, pertahankan child `Turret` dan `Muzzle` atau hubungkan kembali `BaseTower.turret` dan `muzzle`. Pada proyektil, `Projectile.Awake` mengambil renderer di bawah `Visual`. Periksa warna elemen setelah material diganti.
 4. Simpan prefab dan uji di stage. Pastikan proyektil keluar dari ujung senjata, lingkaran tetap sesuai jangkauan, HP terlihat di atas musuh, dan animasi pembesaran tidak mengubah collider root.
 
-### Memasang audio
+### Musik latar dan kredit
+
+Ketiga lagu berasal dari OpenGameArt. Para pembuatnya merilis lagu dengan [CC0 1.0](https://creativecommons.org/publicdomain/zero/), sehingga musik boleh diubah dan dibagikan bersama game maupun kode sumber. Berkas di [Audio/BGM](Assets/_Project/Audio/BGM) menggunakan WAV stereo 44,1 kHz. Volume disesuaikan dan ujung setiap klip diperhalus selama 2 milidetik untuk mengurangi bunyi klik saat mengulang. Unity memutar musik dengan Vorbis dalam mode **Streaming**.
+
+| Slot | Judul dan sumber | Pembuat | Kapan diputar |
+|---|---|---|---|
+| `BGM_Menu` | [Once Upon a Time](https://opengameart.org/content/once-upon-a-time-loop) | TAD | Musik berlanjut dari MainMenu ke LevelSelect. |
+| `BGM_Gameplay` | [Hope](https://opengameart.org/content/hopeorchestral-battle-music) | MintoDog | Saat masuk stage dan setelah bos dikalahkan atau mencapai Nexus. |
+| `BGM_Boss` | [Determined Pursuit](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA | Saat bos muncul di jalur. |
+
+### Mengganti musik atau memasang efek suara
 
 1. Impor musik ke [Audio/BGM](Assets/_Project/Audio/BGM) dan efek ke [Audio/SFX](Assets/_Project/Audio/SFX). Gunakan klip yang boleh didistribusikan bersama game.
-2. Buka **Assets → _Project → Prefabs → Environment → AudioManager** di luar Play Mode. Isi `BGM_Menu` dan `BGM_Gameplay`. `BGM_Boss` opsional karena `SetBossMusic` dapat memakai musik permainan. Simpan prefab agar semua scene memakai referensi yang sama.
+2. Buka **Assets → _Project → Prefabs → Environment → AudioManager** di luar Play Mode. Seret klip ke slot yang sesuai. Jika `BGM_Boss` dikosongkan, `SetBossMusic` memakai musik permainan. Simpan prefab agar semua scene memakai referensi yang sama.
 3. Untuk demo awal, isi `SFX_UI_Click`, `SFX_UI_WaveStart`, `SFX_Tower_Build`, `SFX_Atk_Frost` dan `SFX_React_Shatter`. Lengkapi slot serangan lain, ekonomi, musuh, Nexus, bos, kemenangan dan kekalahan sesuai nama di Inspector.
 4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
 
 ## Pengujian dan build Windows
+
+### Uji musik setelah audit
+
+Sebanyak 33 pemeriksaan Play Mode lulus dengan progres uji terpisah. Musik menu berlanjut ke LevelSelect, musik permainan dimulai di Stage01, lalu musik bos mengambil alih pada gelombang kelima. Setelah bos kalah, musik permainan kembali. Ketiga lagu melewati titik pengulangan. Penggeser **Music** mengubah volume dan **Mute** menurunkan sinyal keluaran hingga nol.
+
+Build Windows x64 dengan musik berhasil dengan 0 error dan 510 peringatan shader. Laporan build mencantumkan ketiga lagu. Uji pemutaran di atas dilakukan di Editor. Periksa juga suara melalui pengeras suara komputer yang akan dipakai untuk demo.
 
 ### Hasil audit 17 Desember 2026
 
@@ -173,7 +189,7 @@ Rujukan penilaian adalah **Panduan UCP akhir Game Development 2026-2027.docx**, 
 | Kriteria | Bobot maksimum | Persiapan |
 |---|---:|---|
 | Running, kelompok | 15 | Tunjukkan aplikasi Windows dapat dibuka dan dimainkan. Uji dari folder distribusi lengkap. |
-| Kelengkapan, kelompok | 20 | Peragakan awal, akhir, seluruh materi yang dipilih dan audio yang terdengar. Selesaikan slot audio terlebih dahulu. |
+| Kelengkapan, kelompok | 20 | Peragakan awal, akhir, seluruh materi yang dipilih, pergantian musik dan kontrol volume. |
 | Kompleksitas, kelompok | 30 | Jelaskan masalah yang ditangani tiap pola. Contohkan penggunaan ulang peluru dan penentuan pasangan reaksi. Panjang skrip tidak menjadi ukuran. |
 | Pemahaman, individu | 35 | Setiap anggota menjelaskan alur kode, komponen, alasan, serta konsekuensi satu perubahan sambil membuka metode yang relevan. |
 
