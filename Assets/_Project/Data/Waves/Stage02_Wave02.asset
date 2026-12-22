@@ -21,6 +21,8 @@ MonoBehaviour:
     count: 1
   spawnInterval: 1.1
   manaBonus: 45
+  enemyHealthPercent: 120
+  enemySpeedPercent: 100
   boss:
     prefab: {fileID: 0}
     maxHealth: 2600

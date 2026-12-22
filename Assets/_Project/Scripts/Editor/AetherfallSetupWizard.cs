@@ -142,31 +142,32 @@ namespace Aetherfall
                 Wave(1, 1, 6, 0, 0, 1.6f, 30),
                 Wave(1, 2, 6, 5, 0, 1.3f, 35),
                 Wave(1, 3, 6, 4, 2, 1.2f, 40),
-                Wave(1, 4, 8, 8, 3, 1f, 50),
-                Wave(1, 5, 6, 6, 2, 1f, 0, 2600, 5, 3, 8)
+                Wave(1, 4, 8, 8, 3, 0.85f, 50, health: 170, mixed: true),
+                Wave(1, 5, 6, 6, 2, 0.75f, 0, 4400, 5, 3, 8, health: 205, mixed: true)
             },
             new[]
             {
                 Wave(2, 1, 8, 6, 0, 1.3f, 40),
-                Wave(2, 2, 10, 10, 1, 1.1f, 45),
-                Wave(2, 3, 10, 8, 3, 1f, 55),
-                Wave(2, 4, 12, 14, 4, 0.9f, 65),
-                Wave(2, 5, 10, 12, 4, 0.9f, 0, 4500, 5, 4, 7)
+                Wave(2, 2, 10, 10, 1, 1.1f, 45, health: 120),
+                Wave(2, 3, 10, 8, 3, 0.95f, 55, health: 145),
+                Wave(2, 4, 12, 14, 4, 0.85f, 65, health: 180, mixed: true),
+                Wave(2, 5, 10, 12, 4, 0.8f, 0, 5600, 5, 4, 7, health: 215, mixed: true)
             },
             new[]
             {
                 Wave(3, 1, 10, 8, 0, 1.2f, 45),
-                Wave(3, 2, 12, 12, 2, 1.1f, 55),
-                Wave(3, 3, 12, 12, 4, 1f, 65),
-                Wave(3, 4, 8, 10, 3, 0.9f, 90, 5000, 5, 4, 7),
-                Wave(3, 5, 16, 18, 4, 0.85f, 80),
-                Wave(3, 6, 14, 16, 6, 0.85f, 90),
-                Wave(3, 7, 12, 16, 5, 0.8f, 0, 8500, 8, 5, 6)
+                Wave(3, 2, 12, 12, 2, 1f, 55, health: 130),
+                Wave(3, 3, 12, 12, 4, 0.9f, 65, health: 165),
+                Wave(3, 4, 8, 10, 3, 0.84f, 90, 6000, 5, 4, 7, health: 200, speed: 105),
+                Wave(3, 5, 16, 18, 4, 0.72f, 80, health: 270, speed: 115, mixed: true),
+                Wave(3, 6, 14, 16, 6, 0.63f, 90, health: 330, speed: 125, mixed: true),
+                Wave(3, 7, 12, 16, 5, 0.55f, 0, 9200, 8, 5, 6, health: 390, speed: 130, mixed: true)
             }
         };
 
         private static WaveDataSO Wave(int stage, int number, int guards, int wisps, int golems,
-            float interval, int bonus, int hp = 0, int damage = 0, int summons = 0, float surge = 0)
+            float interval, int bonus, int hp = 0, int damage = 0, int summons = 0, float surge = 0,
+            int health = 100, int speed = 100, bool mixed = false)
         {
             return Asset($"Data/Waves/Stage{stage:00}_Wave{number:00}", () =>
             {
@@ -176,12 +177,27 @@ namespace Aetherfall
                 {
                     if (count > 0) groups.Add(new WaveDataSO.EnemyGroup { prefab = prefab, count = count });
                 }
-                Group(sentinel, guards);
-                Group(wisp, wisps);
-                Group(golem, golems);
+                if (mixed)
+                {
+                    // Wisp mengejar barisan awal. Grup Golem berikutnya mendahului Wisp terakhir.
+                    Group(golem, golems / 2);
+                    Group(sentinel, guards / 2);
+                    Group(wisp, wisps / 2);
+                    Group(sentinel, guards - guards / 2);
+                    Group(golem, golems - golems / 2);
+                    Group(wisp, wisps - wisps / 2);
+                }
+                else
+                {
+                    Group(sentinel, guards);
+                    Group(wisp, wisps);
+                    Group(golem, golems);
+                }
                 wave.groups = groups.ToArray();
                 wave.spawnInterval = interval;
                 wave.manaBonus = bonus;
+                wave.enemyHealthPercent = health;
+                wave.enemySpeedPercent = speed;
                 if (hp > 0)
                     wave.boss = new WaveDataSO.BossConfig
                     {

@@ -32,7 +32,7 @@ namespace Aetherfall
             spawner.OnEnemyReachedBase += DamageNexus;
             spawner.OnAllWavesCleared += Win;
 
-            economy.Initialize(stage switch { 1 => 200, 2 => 280, _ => 350 });
+            economy.Initialize(stage switch { 1 => 200, 2 => 240, _ => 280 });
             OnScoreChanged?.Invoke(Score);
             if (!spawner.Begin(stage, nexus, economy))
                 Debug.LogError("Periksa waypoint, reaksi, dan prefab tiap wave di WaveSpawner.", spawner);

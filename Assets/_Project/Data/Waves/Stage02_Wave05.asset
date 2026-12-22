@@ -13,17 +13,25 @@ MonoBehaviour:
   m_Name: Stage02_Wave05
   m_EditorClassIdentifier: Assembly-CSharp::Aetherfall.WaveDataSO
   groups:
-  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
-    count: 10
-  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
-    count: 12
   - prefab: {fileID: 3970095810668643987, guid: e00beda5da673824a9a7bcc0917905a8, type: 3}
-    count: 4
-  spawnInterval: 0.9
+    count: 2
+  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
+    count: 5
+  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
+    count: 6
+  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
+    count: 5
+  - prefab: {fileID: 3970095810668643987, guid: e00beda5da673824a9a7bcc0917905a8, type: 3}
+    count: 2
+  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
+    count: 6
+  spawnInterval: 0.8
   manaBonus: 0
+  enemyHealthPercent: 215
+  enemySpeedPercent: 100
   boss:
     prefab: {fileID: 4549250552958163092, guid: a4efedc017ec0fb49a92b43eb8926a44, type: 3}
-    maxHealth: 4500
+    maxHealth: 5600
     nexusDamage: 5
     spawnDelay: 2.5
     surgeInterval: 7

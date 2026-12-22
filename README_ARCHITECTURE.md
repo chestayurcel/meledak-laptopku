@@ -16,11 +16,27 @@
 
 | Stage | Gelombang | Mana awal | Titik bangun | Panjang jalur | Kemunculan Abyssal Archon |
 |---|---:|---:|---:|---:|---|
-| Outer Courtyard | 5 | 200 | 8 | 32 unit | Gelombang 5, 2.600 HP |
-| Inner Sanctum | 5 | 280 | 7 | 36 unit | Gelombang 5, 4.500 HP |
-| Abyssal Core | 7 | 350 | 9 | 44 unit | Gelombang 4, 5.000 HP dan gelombang 7, 8.500 HP |
+| Outer Courtyard | 5 | 200 | 8 | 32 unit | Gelombang 5, 4.400 HP |
+| Inner Sanctum | 5 | 240 | 7 | 36 unit | Gelombang 5, 5.600 HP |
+| Abyssal Core | 7 | 280 | 9 | 44 unit | Gelombang 4, 6.000 HP dan gelombang 7, 9.200 HP |
 
 **Mulai lebih awal hanya memotong jeda.** Bonus 15 Mana telah dihapus. [WaveSpawner.StartWaveEarly](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L75) mengubah sisa waktu menjadi nol dan memberi tahu HUD. [RunWaves](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L83) tetap membayarkan `manaBonus` setelah gelombang bersih. Jika enam Sentinel pertama mati dan tidak ada transaksi lain, contoh di atas berakhir dengan **30 + 6 × 12 + 30 = 132 Mana** dan **150 skor**.
+
+### Keseimbangan antarstage
+
+Stage 1 mengenalkan kombinasi elemen. Di Stage 2, 240 Mana cukup untuk dua elemen berbeda. Stage 3 memberi tepat 280 Mana untuk membangun Frost, Ember dan Storm level 1. Menjelang akhir, sisakan titik tembak untuk menghadang Wisp yang melewati barisan depan dan bos yang mendekati Nexus.
+
+| Stage | Mana per Wisp / Sentinel / Golem | HP reguler per gelombang, dalam persen dari HP dasar stage | Kecepatan gerak, dalam persen dari kecepatan dasar |
+|---|---|---|---|
+| 1 | 8 / 12 / 30 | 100, 100, 100, 170, 205 | 100 di semua gelombang |
+| 2 | 7 / 10 / 25 | 100, 120, 145, 180, 215 | 100 di semua gelombang |
+| 3 | 5 / 8 / 18 | 100, 130, 165, 200, 270, 330, 390 | 100, 100, 100, 105, 115, 125, 130 |
+
+[Enemy.Configure](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L42) menghitung HP dan kecepatan saat musuh muncul. Pengali di [WaveDataSO](Assets/_Project/Scripts/Data/WaveDataSO.cs) selalu mengacu pada nilai dasar, sehingga HP Sentinel pada gelombang terakhir Stage 3 adalah 200 × 390% = 780. Pengali ini juga berlaku bagi Wisp panggilan. Wisp panggilan tetap memberi 0 Mana. Bos menggunakan konfigurasi sendiri dan memberi 150 Mana saat dikalahkan.
+
+Di Stage 1, tiga gelombang pertama memberi waktu untuk belajar membangun dan meningkatkan menara. Pada [gelombang 4](Assets/_Project/Data/Waves/Stage01_Wave04.asset), 19 musuh muncul dengan jeda 0,85 detik. Pada [gelombang 5](Assets/_Project/Data/Waves/Stage01_Wave05.asset), jeda antara 14 musuh reguler turun menjadi 0,75 detik. Setelah musuh terakhir muncul, pemain mendapat peringatan selama 2,5 detik sebelum Abyssal Archon memasuki jalur. Bos yang lolos mengurangi 5 dari 20 HP Nexus.
+
+Mulai gelombang 4 di Stage 1 dan 2 serta gelombang 5 di Stage 3, musuh datang dalam enam kelompok berurutan. Golem muncul lebih dulu, diikuti Sentinel, Wisp, Sentinel, Golem dan Wisp. Pada gelombang terakhir Stage 3, musuh reguler muncul setiap 0,55 detik. Jumlah musuh, bonus akhir gelombang, biaya menara, reaksi dan syarat bintang tetap sama.
 
 ## Pemetaan materi UCP 3
 
@@ -30,8 +46,8 @@ Panduan UCP 3 mengizinkan kelompok memilih salah satu dari **d** dan **e**. Proy
 |---|---|---|
 | a. Player input | [BuildNode.LateUpdate dan SelectAt](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L69) membaca mouse dan keyboard dari Input System. `EventSystem` menyaring klik di atas UI sebelum raycast 3D. | Klik titik kosong, gunakan **1** Frost, **2** Ember atau **3** Storm. Klik tombol HUD dan periksa bahwa titik di baliknya tidak terpilih. |
 | b. Trigger dan collider | [BaseTower.OnTriggerEnter dan OnTriggerExit](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L73) mengelola kandidat. [Nexus.OnTriggerEnter](Assets/_Project/Scripts/Gameplay/Nexus.cs#L22) memanggil `Enemy.ReachBase`. | Tunjukkan `BoxCollider` pada node dan `SphereCollider` di root musuh. Periksa `Is Trigger` serta `Rigidbody` kinematik pada menara dan Nexus. |
-| c. Instantiate dan Destroy | [BuildNode.TryBuild dan TrySell](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L158) membuat dan menjual menara. [WaveSpawner.Spawn](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L150) membuat musuh. [Enemy.Despawn](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L110) menjadwalkan penghapusan. | Amati Hierarchy saat menara dibuat, dijual, dan musuh mati. [FloatingText.FloatUp](Assets/_Project/Scripts/UI/FloatingText.cs#L24) juga menghapus teks setelah animasi. |
-| d. Perpindahan dan perubahan **dipilih** | [Enemy.Update](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L56) dan [Projectile.Update](Assets/_Project/Scripts/Gameplay/Projectile.cs#L45) menggunakan `Vector3.MoveTowards`. `BaseTower.Update` memakai `Quaternion.Slerp` dan [ScaleVisual](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L59) mengubah skala. | Musuh berbelok di waypoint, turret mengikuti target, dan model membesar singkat saat dibangun atau ditingkatkan. |
+| c. Instantiate dan Destroy | [BuildNode.TryBuild dan TrySell](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L158) membuat dan menjual menara. [WaveSpawner.Spawn](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L150) membuat musuh. [Enemy.Despawn](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L121) menjadwalkan penghapusan. | Amati Hierarchy saat menara dibuat, dijual, dan musuh mati. [FloatingText.FloatUp](Assets/_Project/Scripts/UI/FloatingText.cs#L24) juga menghapus teks setelah animasi. |
+| d. Perpindahan dan perubahan **dipilih** | [Enemy.Update](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L67) dan [Projectile.Update](Assets/_Project/Scripts/Gameplay/Projectile.cs#L45) menggunakan `Vector3.MoveTowards`. `BaseTower.Update` memakai `Quaternion.Slerp` dan [ScaleVisual](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L59) mengubah skala. | Musuh berbelok di waypoint, turret mengikuti target, dan model membesar singkat saat dibangun atau ditingkatkan. |
 | e. Physics **alternatif** | [BaseTower.Initialize](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L28) dan `Nexus.Awake` mengatur `isKinematic` dan mematikan gravitasi. `Physics.OverlapSphere` mencari sasaran area. | Gerakan lintasan diatur kode. Peran fisika di sini adalah mendeteksi interaksi dan mencari objek sekitar. |
 | f. Audio | [AudioManager.Awake](Assets/_Project/Scripts/Core/AudioManager.cs#L30) membuat dua `AudioSource`. `OnSceneLoaded`, `SetBossMusic` dan `PlaySfx` mengatur pemutaran. [SettingsUI](Assets/_Project/Scripts/UI/SettingsUI.cs#L17) menghubungkan kontrol. | Turunkan **Effects** lalu klik **Back** untuk mendengar perubahan volume tombol. Musik tetap berjalan. Uji **Music** dan **Mute**, lalu dengarkan pergantian lagu saat bos muncul. |
 | g. Coroutine | [WaveSpawner.Countdown](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L125), [ElementalHandler.Burn](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L169), [BossEnemy.ArcaneSurge](Assets/_Project/Scripts/Gameplay/Enemies/BossEnemy.cs#L24). | Jeda menghentikan waktu pertempuran. `AudioManager.SaveAfterDelay` memakai waktu nyata sehingga pengaturan tetap tersimpan saat jeda. |
@@ -41,7 +57,7 @@ Panduan UCP 3 mengizinkan kelompok memilih salah satu dari **d** dan **e**. Proy
 
 ## Enam pola arsitektur
 
-**Alur satu tembakan.** [GameManager.Start](Assets/_Project/Scripts/Core/GameManager.cs#L22) memasang pendengar sebelum memulai ekonomi dan gelombang. Ketika musuh masuk jangkauan, `BaseTower.PickTarget` mengutamakan indeks waypoint paling maju, lalu jarak tersisa terpendek ke waypoint berikutnya. `Attack → Fire → Projectile.Launch` mengirim peluru. Saat mengenai musuh, [Enemy.ReceiveHit](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L82) memproses elemen lalu damage dasar. Kematian menghasilkan event melalui `WaveSpawner.Resolve`. `GameManager.RewardKill` membayar Mana dan skor. Jalur musuh lolos memanggil `DamageNexus`.
+**Alur satu tembakan.** [GameManager.Start](Assets/_Project/Scripts/Core/GameManager.cs#L22) memasang pendengar sebelum memulai ekonomi dan gelombang. Ketika musuh masuk jangkauan, `BaseTower.PickTarget` mengutamakan indeks waypoint paling maju, lalu jarak tersisa terpendek ke waypoint berikutnya. `Attack → Fire → Projectile.Launch` mengirim peluru. Saat mengenai musuh, [Enemy.ReceiveHit](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L93) memproses elemen lalu damage dasar. Kematian menghasilkan event melalui `WaveSpawner.Resolve`. `GameManager.RewardKill` membayar Mana dan skor. Jalur musuh lolos memanggil `DamageNexus`.
 
 | Pola | Cara kerja dan alasan teknis |
 |---|---|
@@ -152,6 +168,33 @@ Sampel berikut tersedia dengan [CC0 1.0](https://creativecommons.org/publicdomai
 4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
 
 ## Pengujian dan build Windows
+
+### Uji keseimbangan Stage 1
+
+Simulasi Play Mode memakai progres sementara. Nomor titik bangun dihitung dari kiri ke kanan. Frost di titik 2 dan Ember di titik 1 menjadi pasangan awal. Sebelum revisi, kedua menara level 3 menghentikan bos di sekitar 36% jalur pada langkah waktu 1/30 detik dan Nexus tetap memiliki 20 HP.
+
+| Strategi setelah revisi | Langkah 1/30 detik | Langkah 1/60 detik |
+|---|---|---|
+| Frost dan Ember ditingkatkan sampai level 3 segera setelah Mana cukup | Bos lolos, 15 HP, 2 bintang | Bos lolos, 15 HP, 2 bintang |
+| Tambah Storm di titik 3, belanja hanya saat jeda, level akhir 3/3/2 | Bos kalah di 64% jalur, 3 bintang | Bos kalah di 53% jalur, 3 bintang |
+| Tambah Frost di titik 5 dan Ember di titik 6, belanja hanya saat jeda, level akhir 3/2/2/2 | Bos kalah di 82% jalur, 3 bintang | Bos kalah di 71% jalur, 3 bintang |
+
+Dalam uji tambahan pada langkah 1/30 detik, pasangan awal yang dibiarkan di level 1 memasuki gelombang 4 dengan 20 HP. Nexus tersisa 7 HP setelah gelombang itu dan jatuh pada gelombang 5. Persentase jalur dibulatkan dan dapat berubah mengikuti waktu serangan.
+
+### Uji keseimbangan Stage 3
+
+Simulasi Play Mode memakai progres terpisah. Urutan pembangunan dimulai dari Frost, Ember dan Storm di bagian awal jalur. Ketiga menara dinaikkan ke level 2, lalu level 3. Strategi yang diperluas mengulang urutan elemen tersebut ke arah Nexus dan memaksimalkan satu menara tambahan sebelum membangun berikutnya.
+
+| Strategi | Hasil simulasi |
+|---|---|
+| Sebelum revisi, tiga menara maksimal | Menang dengan 20 HP dan 2.409 Mana tersisa. |
+| Setelah revisi, berhenti pada tiga menara maksimal | Kalah di gelombang 7. |
+| Setelah revisi, terus berbelanja saat Mana cukup | Enam menara level 3 dan satu level 2. Menang dengan 20 HP dan 154 Mana tersisa. |
+| Setelah revisi, hanya berbelanja saat jeda | Lima menara level 3 dan satu level 1. Menang dengan 4 HP. |
+
+Tabel memakai langkah waktu simulasi 0,05 detik. Dengan langkah 1/30 detik, susunan tiga menara juga kalah dan susunan tujuh menara kembali mendapat tiga bintang. Pada 1/60 detik, tiga menara masih bisa menang tipis dengan 4 HP. Urutan serangan dan reaksi dapat berubah mengikuti waktu pembaruan game.
+
+Dalam uji tambahan pada 1/30 detik, tujuh menara Frost dan Ember yang dipasang berselang-seling mendapat tiga bintang. Strategi Storm saja kalah di gelombang 2. Hasil tersebut berlaku untuk posisi dan urutan pembelian yang diuji. Pemain bebas memilih susunan lain.
 
 ### Uji efek suara dengan musik terpasang
 

@@ -29,6 +29,9 @@ namespace Aetherfall
         public EnemyGroup[] groups = Array.Empty<EnemyGroup>();
         [Min(0.01f)] public float spawnInterval = 1f;
         [Min(0)] public int manaBonus;
+        [Header("Musuh reguler dan Wisp panggilan (100 = nilai dasar)")]
+        [Min(1)] public int enemyHealthPercent = 100;
+        [Min(1)] public int enemySpeedPercent = 100;
         public BossConfig boss = new()
         {
             maxHealth = 2600, nexusDamage = 5, spawnDelay = 2.5f, surgeInterval = 8f, summonCount = 3

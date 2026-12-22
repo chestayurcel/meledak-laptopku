@@ -41,13 +41,24 @@ namespace Aetherfall
 
         protected virtual void Configure(int stage)
         {
-            // HP mengikuti angka tabel per stage agar tidak berubah karena pembulatan.
+            // Hadiah per musuh lebih kecil pada stage dengan lebih banyak musuh.
+            var (wispMana, sentinelMana, golemMana) = stage switch
+            {
+                1 => (8, 12, 30),
+                2 => (7, 10, 25),
+                _ => (5, 8, 18)
+            };
             (baseSpeed, MaxHealth, NexusDamage, ManaReward, ScoreReward) = kind switch
             {
-                Kind.VoidWisp => (3.2f, stage == 1 ? 48 : stage == 2 ? 65 : 80, 1, 8, 15),
-                Kind.CorruptedSentinel => (2f, stage == 1 ? 120 : stage == 2 ? 160 : 200, 1, 12, 25),
-                _ => (1.2f, stage == 1 ? 450 : stage == 2 ? 600 : 750, 2, 30, 75)
+                Kind.VoidWisp => (3.2f, stage == 1 ? 48 : stage == 2 ? 65 : 80, 1, wispMana, 15),
+                Kind.CorruptedSentinel => (2f, stage == 1 ? 120 : stage == 2 ? 160 : 200, 1, sentinelMana, 25),
+                _ => (1.2f, stage == 1 ? 450 : stage == 2 ? 600 : 750, 2, golemMana, 75)
             };
+
+            // BossEnemy mengatur HP dan kecepatannya sendiri melalui override Configure.
+            var wave = Spawner.CurrentWaveData;
+            MaxHealth = Mathf.Max(1, (MaxHealth * wave.enemyHealthPercent + 50) / 100);
+            baseSpeed = baseSpeed * wave.enemySpeedPercent / 100f;
         }
 
         protected virtual void OnSpawn() { }

@@ -13,14 +13,22 @@ MonoBehaviour:
   m_Name: Stage03_Wave05
   m_EditorClassIdentifier: Assembly-CSharp::Aetherfall.WaveDataSO
   groups:
-  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
-    count: 16
-  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
-    count: 18
   - prefab: {fileID: 3970095810668643987, guid: e00beda5da673824a9a7bcc0917905a8, type: 3}
-    count: 4
-  spawnInterval: 0.85
+    count: 2
+  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
+    count: 8
+  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
+    count: 9
+  - prefab: {fileID: 4092618847584476137, guid: 6aa852195199acb4dbf82430d3a1ec96, type: 3}
+    count: 8
+  - prefab: {fileID: 3970095810668643987, guid: e00beda5da673824a9a7bcc0917905a8, type: 3}
+    count: 2
+  - prefab: {fileID: 3583081795441492033, guid: 60d66afa22b88d249b35b9ab3efce2ee, type: 3}
+    count: 9
+  spawnInterval: 0.72
   manaBonus: 80
+  enemyHealthPercent: 270
+  enemySpeedPercent: 115
   boss:
     prefab: {fileID: 0}
     maxHealth: 2600

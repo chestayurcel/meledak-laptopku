@@ -19,8 +19,10 @@ MonoBehaviour:
     count: 8
   - prefab: {fileID: 3970095810668643987, guid: e00beda5da673824a9a7bcc0917905a8, type: 3}
     count: 3
-  spawnInterval: 1
+  spawnInterval: 0.95
   manaBonus: 55
+  enemyHealthPercent: 145
+  enemySpeedPercent: 100
   boss:
     prefab: {fileID: 0}
     maxHealth: 2600
