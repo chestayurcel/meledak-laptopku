@@ -47,23 +47,23 @@ MonoBehaviour:
   BGM_Menu: {fileID: 8300000, guid: 7f8309b857bdaed4799f801617fadfac, type: 3}
   BGM_Gameplay: {fileID: 8300000, guid: 39ed4735292186f4993188543c776afc, type: 3}
   BGM_Boss: {fileID: 8300000, guid: d354a1d0929fbd24595d4c644e264e44, type: 3}
-  SFX_UI_Click: {fileID: 0}
-  SFX_UI_Error: {fileID: 0}
-  SFX_UI_WaveStart: {fileID: 0}
-  SFX_Tower_Build: {fileID: 0}
-  SFX_Tower_Upgrade: {fileID: 0}
-  SFX_Tower_Sell: {fileID: 0}
-  SFX_Atk_Frost: {fileID: 0}
-  SFX_Atk_Ember: {fileID: 0}
-  SFX_Atk_Storm: {fileID: 0}
-  SFX_React_Shatter: {fileID: 0}
-  SFX_React_Superconduct: {fileID: 0}
-  SFX_React_Overload: {fileID: 0}
-  SFX_Enemy_Death: {fileID: 0}
-  SFX_Nexus_Hit: {fileID: 0}
-  SFX_Boss_Warning: {fileID: 0}
-  SFX_Boss_Surge: {fileID: 0}
-  SFX_Boss_Summon: {fileID: 0}
-  SFX_Boss_Death: {fileID: 0}
-  SFX_Stage_Victory: {fileID: 0}
-  SFX_Stage_GameOver: {fileID: 0}
+  SFX_UI_Click: {fileID: 8300000, guid: da918725819618d46accccdcf409c480, type: 3}
+  SFX_UI_Error: {fileID: 8300000, guid: 353f0ad3366012d40a89259aac473675, type: 3}
+  SFX_UI_WaveStart: {fileID: 8300000, guid: a9db125e5f1f3b34d80e3a85d1863609, type: 3}
+  SFX_Tower_Build: {fileID: 8300000, guid: a08e28f097c1f50459001e51c20e84a7, type: 3}
+  SFX_Tower_Upgrade: {fileID: 8300000, guid: ffc8eb3a2ba58d643bd6305338614299, type: 3}
+  SFX_Tower_Sell: {fileID: 8300000, guid: 8be34c3edd6f3f64d8148e6061ba46da, type: 3}
+  SFX_Atk_Frost: {fileID: 8300000, guid: a94b091f7f5847e45a1218a259b9c858, type: 3}
+  SFX_Atk_Ember: {fileID: 8300000, guid: c06ee6c78245958418d8e200fb1523d4, type: 3}
+  SFX_Atk_Storm: {fileID: 8300000, guid: d69bbdcfff73ef548820f60554b1524a, type: 3}
+  SFX_React_Shatter: {fileID: 8300000, guid: aa6a636e4da795146964c903fc73c84d, type: 3}
+  SFX_React_Superconduct: {fileID: 8300000, guid: ea25fec594cc95b41a8e2b6eaa590e43, type: 3}
+  SFX_React_Overload: {fileID: 8300000, guid: 14aa46932badc284b8b5b407a6d385d2, type: 3}
+  SFX_Enemy_Death: {fileID: 8300000, guid: 86113fff954590141b8219cab3e1dfec, type: 3}
+  SFX_Nexus_Hit: {fileID: 8300000, guid: 92fbcd6ec2377ea4189408640431428a, type: 3}
+  SFX_Boss_Warning: {fileID: 8300000, guid: b5677adf5e78da34fb4aa955be146f83, type: 3}
+  SFX_Boss_Surge: {fileID: 8300000, guid: 26d89b11a9f52734b85cced89dc4b456, type: 3}
+  SFX_Boss_Summon: {fileID: 8300000, guid: 000e92d5178e10642b66d84caabe3bd0, type: 3}
+  SFX_Boss_Death: {fileID: 8300000, guid: ce76b4ce553263046b9719cba25285a0, type: 3}
+  SFX_Stage_Victory: {fileID: 8300000, guid: f659f48cc0cd6c64698eb35240b002b1, type: 3}
+  SFX_Stage_GameOver: {fileID: 8300000, guid: c9073e49f25b9ac44995fbf422f070d9, type: 3}

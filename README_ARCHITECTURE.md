@@ -2,7 +2,7 @@
 
 **Tujuan pemain** adalah mempertahankan Arcane Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
 
-**Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. Setelah audit, tiga lagu untuk menu, permainan dan bos dipasang pada prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab). Sebanyak 20 slot efek suara masih kosong.
+**Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. Setelah audit, prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab) dilengkapi dengan tiga lagu dan 20 efek suara.
 
 [Demo](#demo-dua-menit) · [Materi a sampai j](#pemetaan-materi-ucp-3) · [Arsitektur](#enam-pola-arsitektur) · [Reaksi](#reaksi-elemen) · [Latihan interview](#latihan-interview) · [Inspector](#pemeriksaan-inspector) · [Pengujian](#pengujian-dan-build-windows) · [Pengumpulan](#pengumpulan-ucp-3)
 
@@ -33,7 +33,7 @@ Panduan UCP 3 mengizinkan kelompok memilih salah satu dari **d** dan **e**. Proy
 | c. Instantiate dan Destroy | [BuildNode.TryBuild dan TrySell](Assets/_Project/Scripts/Gameplay/BuildNode.cs#L158) membuat dan menjual menara. [WaveSpawner.Spawn](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L150) membuat musuh. [Enemy.Despawn](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L110) menjadwalkan penghapusan. | Amati Hierarchy saat menara dibuat, dijual, dan musuh mati. [FloatingText.FloatUp](Assets/_Project/Scripts/UI/FloatingText.cs#L24) juga menghapus teks setelah animasi. |
 | d. Perpindahan dan perubahan **dipilih** | [Enemy.Update](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L56) dan [Projectile.Update](Assets/_Project/Scripts/Gameplay/Projectile.cs#L45) menggunakan `Vector3.MoveTowards`. `BaseTower.Update` memakai `Quaternion.Slerp` dan [ScaleVisual](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L59) mengubah skala. | Musuh berbelok di waypoint, turret mengikuti target, dan model membesar singkat saat dibangun atau ditingkatkan. |
 | e. Physics **alternatif** | [BaseTower.Initialize](Assets/_Project/Scripts/Gameplay/Towers/BaseTower.cs#L28) dan `Nexus.Awake` mengatur `isKinematic` dan mematikan gravitasi. `Physics.OverlapSphere` mencari sasaran area. | Gerakan lintasan diatur kode. Peran fisika di sini adalah mendeteksi interaksi dan mencari objek sekitar. |
-| f. Audio | [AudioManager.Awake](Assets/_Project/Scripts/Core/AudioManager.cs#L30) membuat dua `AudioSource`. `OnSceneLoaded`, `SetBossMusic` dan `PlaySfx` mengatur pemutaran. [SettingsUI](Assets/_Project/Scripts/UI/SettingsUI.cs#L17) menghubungkan kontrol. | Uji **Music** dan **Mute** di menu. Dengarkan pergantian lagu saat masuk stage dan saat bos muncul. Slider **Effects** baru terdengar setelah klip efek terpasang. |
+| f. Audio | [AudioManager.Awake](Assets/_Project/Scripts/Core/AudioManager.cs#L30) membuat dua `AudioSource`. `OnSceneLoaded`, `SetBossMusic` dan `PlaySfx` mengatur pemutaran. [SettingsUI](Assets/_Project/Scripts/UI/SettingsUI.cs#L17) menghubungkan kontrol. | Turunkan **Effects** lalu klik **Back** untuk mendengar perubahan volume tombol. Musik tetap berjalan. Uji **Music** dan **Mute**, lalu dengarkan pergantian lagu saat bos muncul. |
 | g. Coroutine | [WaveSpawner.Countdown](Assets/_Project/Scripts/Gameplay/WaveSpawner.cs#L125), [ElementalHandler.Burn](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L169), [BossEnemy.ArcaneSurge](Assets/_Project/Scripts/Gameplay/Enemies/BossEnemy.cs#L24). | Jeda menghentikan waktu pertempuran. `AudioManager.SaveAfterDelay` memakai waktu nyata sehingga pengaturan tetap tersimpan saat jeda. |
 | h. User Interface | [HUDManager.OnEnable dan OnDisable](Assets/_Project/Scripts/UI/HUDManager.cs#L27), [NodeUI.Refresh](Assets/_Project/Scripts/UI/NodeUI.cs#L79), [ResultUI.Show](Assets/_Project/Scripts/UI/ResultUI.cs#L34). | Tunjukkan saldo, tombol nonaktif saat Mana kurang, label MAX di level 3, dan panel hasil. |
 | i. Scene flow | [SceneController.LoadStage dan Load](Assets/_Project/Scripts/Core/SceneController.cs#L32) memeriksa akses dan scene terdaftar. [EditorBuildSettings](ProjectSettings/EditorBuildSettings.asset) menyimpan urutannya. | `MainMenu → LevelSelect → Stage01/02/03`. Pause, Guide, Settings dan hasil adalah panel. Uji **Next Stage**, **Replay**, **Retry** dan kembali ke menu. |
@@ -122,14 +122,42 @@ Ketiga lagu berasal dari OpenGameArt. Para pembuatnya merilis lagu dengan [CC0 1
 | `BGM_Gameplay` | [Hope](https://opengameart.org/content/hopeorchestral-battle-music) | MintoDog | Saat masuk stage dan setelah bos dikalahkan atau mencapai Nexus. |
 | `BGM_Boss` | [Determined Pursuit](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA | Saat bos muncul di jalur. |
 
-### Mengganti musik atau memasang efek suara
+### Efek suara dan kredit
+
+Folder [Audio/SFX](Assets/_Project/Audio/SFX) berisi 20 berkas WAV mono 44,1 kHz. Nama setiap berkas sesuai dengan slot di Inspector. Unity memuat klip pendek ini dalam format PCM. `PlaySfx` memanggil `PlayOneShot` agar suara tembakan, benturan dan reaksi bisa bertumpuk. Volume tembakan lebih rendah daripada peringatan bos karena beberapa menara bisa menembak sekaligus.
+
+| Kelompok | Jumlah | Peristiwa |
+|---|---:|---|
+| Antarmuka | 3 | Klik, transaksi ditolak, gelombang dimulai |
+| Menara | 3 | Bangun, tingkatkan, jual |
+| Serangan | 3 | Frost, Ember, Storm |
+| Reaksi | 3 | Shatter, Superconduct, Overload |
+| Pertempuran | 2 | Musuh dikalahkan, Nexus terkena serangan |
+| Bos | 4 | Peringatan, Arcane Surge, pemanggilan musuh, kematian bos |
+| Hasil stage | 2 | Menang, kalah |
+
+Sampel berikut tersedia dengan [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sampel dipotong, diubah tinggi nadanya, dipadukan dan disesuaikan volumenya untuk Aetherfall.
+
+- [Interface Sounds](https://opengameart.org/content/interface-sounds) oleh Kenney mencakup bunyi klik, kaca dan kesalahan.
+- [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) oleh rubberduck menyediakan bunyi koin, batu, logam, api dan makhluk.
+- [Freeze Spell](https://opengameart.org/content/freeze-spell-0) oleh artisticdude digunakan untuk Frost, Shatter dan kematian bos.
+- [Electricity Game Sound Pack](https://opengameart.org/content/electricity-game-sound-pack) oleh faxcorp menyediakan percikan listrik, benturan perisai dan ledakan.
+- [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) oleh Versilian Studios menyediakan [sampel instrumen](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e). Nada harpa, glockenspiel, trompet, horn dan perkusi dirangkai untuk memberi tanda saat gelombang dimulai, bos mendekat dan stage berakhir.
+
+### Mengganti musik atau efek suara
 
 1. Impor musik ke [Audio/BGM](Assets/_Project/Audio/BGM) dan efek ke [Audio/SFX](Assets/_Project/Audio/SFX). Gunakan klip yang boleh didistribusikan bersama game.
 2. Buka **Assets → _Project → Prefabs → Environment → AudioManager** di luar Play Mode. Seret klip ke slot yang sesuai. Jika `BGM_Boss` dikosongkan, `SetBossMusic` memakai musik permainan. Simpan prefab agar semua scene memakai referensi yang sama.
-3. Untuk demo awal, isi `SFX_UI_Click`, `SFX_UI_WaveStart`, `SFX_Tower_Build`, `SFX_Atk_Frost` dan `SFX_React_Shatter`. Lengkapi slot serangan lain, ekonomi, musuh, Nexus, bos, kemenangan dan kekalahan sesuai nama di Inspector.
+3. Saat mengganti efek, jaga durasi tembakan tetap pendek. Peringatan bos berlangsung 2,5–3 detik. Klip kemenangan memberi jeda awal sekitar 0,23 detik agar kematian bos masih terdengar.
 4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
 
 ## Pengujian dan build Windows
+
+### Uji efek suara dengan musik terpasang
+
+Dalam Play Mode, 85 pemeriksaan lulus pada pemutaran efek, kontrol audio, transaksi menara, pertempuran dan hasil stage. Setiap klip menghasilkan sinyal di `AudioListener` saat diuji sendiri. **Mute** menurunkan sinyal ke nol. Sebanyak 15 pemeriksaan tambahan menguji Shatter, Superconduct dan Overload pada tiga musuh berbeda di Stage01. Kedua simulasi menggunakan progres sementara.
+
+Build Windows x64 berhasil dengan 0 error dan 500 peringatan shader, terdiri dari 499 terkait Sentis dan satu terkait TextMeshPro. Laporan build mencantumkan 20 efek dan tiga lagu. Pemutaran diuji di Editor. Periksa suara pada komputer tujuan sebelum demo.
 
 ### Uji musik setelah audit
 
