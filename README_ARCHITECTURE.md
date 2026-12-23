@@ -1,6 +1,6 @@
 # Aetherfall dan persiapan interview UCP 3
 
-**Tujuan pemain** adalah mempertahankan Arcane Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
+**Tujuan pemain** adalah mempertahankan Aether Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
 
 **Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. Setelah audit, prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab) dilengkapi dengan tiga lagu dan 20 efek suara.
 
@@ -130,7 +130,7 @@ Sepuluh prefab memakai [koleksi mesh, material dan animasi Unity](Assets/_Projec
 | Frost Spire | [Frost Tower](https://grab3d.com/models/buildings/frost-tower/) dari Grab3D | Kristal biru berputar bersama turret. |
 | Ember Mortar | [Fire Brazier Tower](https://grab3d.com/models/buildings/fire-brazier-tower/) dari Grab3D | Mangkuk api dan bara oranye mengikuti arah bidikan. |
 | Storm Obelisk dan proyektil | [Crystal Tower](https://grab3d.com/models/buildings/crystal-tower/) dari Grab3D | Bagian atas berwarna ungu. Kristal lepas `gem_floating` juga dipakai sebagai proyektil dengan warna sesuai elemen penembak. |
-| Arcane Nexus | [Defense Core Crystal](https://grab3d.com/models/props/defense-core-crystal/) dari Grab3D | Kristal utama dan kristal sudut menjadi cyan. Kristal utama melayang di atas alas. |
+| Aether Nexus | [Defense Core Crystal](https://grab3d.com/models/props/defense-core-crystal/) dari Grab3D | Kristal utama dan kristal sudut menjadi cyan. Kristal utama melayang di atas alas. |
 | Build Node | [Stone Tower Base](https://grab3d.com/models/buildings/tower-base-stone/) dari Grab3D | Fondasi kosong tersembunyi saat dibangun dan muncul kembali saat menara dijual. |
 | Void Wisp | [Ghost Skull](https://poly.pizza/m/TX8r9WBXpe) oleh Quaternius | Warna ungu dan animasi terbang. |
 | Corrupted Sentinel | [Skeleton](https://poly.pizza/m/yq5ATpujSt) oleh Quaternius | Kerangka bersenjata dengan animasi lari. |

@@ -11025,7 +11025,7 @@ GameObject:
   - component: {fileID: 866334612}
   - component: {fileID: 866334613}
   m_Layer: 0
-  m_Name: Arcane Nexus   20 - 20
+  m_Name: Aether Nexus   20 - 20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11078,7 +11078,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Arcane Nexus   20 / 20
+  m_text: Aether Nexus   20 / 20
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19636,7 +19636,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3589132671806008722, guid: 1a34e60a4bf90e84ebd6692a87a3fb0b, type: 3}
       propertyPath: m_Name
-      value: ArcaneNexus
+      value: AetherNexus
       objectReference: {fileID: 0}
     - target: {fileID: 4926418183927259454, guid: 1a34e60a4bf90e84ebd6692a87a3fb0b, type: 3}
       propertyPath: m_LocalPosition.x

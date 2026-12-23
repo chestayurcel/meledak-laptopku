@@ -416,7 +416,7 @@ namespace Aetherfall
                 hit.radius = 0.13f;
                 Shape(Child(root.transform, "Visual"), light, Vector3.zero, new(0.26f, 0.26f, 0.42f), PrimitiveType.Sphere);
             });
-            nexus = Prefab("Environment/ArcaneNexus", root =>
+            nexus = Prefab("Environment/AetherNexus", root =>
             {
                 root.AddComponent<Nexus>();
                 Kinematic(root, 0.65f);
@@ -837,7 +837,7 @@ namespace Aetherfall
             hud.textPrefab = floating.GetComponent<FloatingText>();
             var left = Anchor(canvas, "Top Left", 0, 1);
             var status = Box(left, "Nexus", 236, -106, 422, 169, Panel).rectTransform;
-            hud.health = Text(status, "Arcane Nexus   20 / 20", 0, 43, 398, 55, 31, White, true);
+            hud.health = Text(status, HUDManager.NexusHealthLabel(Nexus.MaxHealth), 0, 43, 398, 55, 31, White, true);
             hud.healthBar = Bar(status, 0, 2, 370, 16, Mint);
             hud.mana = Text(status, "Mana", -99, -44, 200, 52, 29, Mint, true);
             hud.score = Text(status, "Score", 97, -44, 209, 52, 29, Gold, true);

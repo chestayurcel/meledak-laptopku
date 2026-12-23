@@ -66,9 +66,11 @@ namespace Aetherfall
             spawner.OnReactionTriggered -= ShowReaction;
         }
 
+        public static string NexusHealthLabel(int hp) => $"Aether Nexus   {hp} / {Nexus.MaxHealth}";
+
         private void ShowHealth(int hp)
         {
-            health.text = $"Arcane Nexus   {hp} / {Nexus.MaxHealth}";
+            health.text = NexusHealthLabel(hp);
             UIControls.Fill(healthBar, hp, Nexus.MaxHealth);
             healthBar.color = healthBar.fillAmount <= 0.25f ? new Color32(255, 78, 76, 255) :
                 healthBar.fillAmount < 0.5f ? new Color32(255, 199, 61, 255) : new Color32(65, 218, 168, 255);
