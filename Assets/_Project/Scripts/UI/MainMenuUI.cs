@@ -20,7 +20,7 @@ namespace Aetherfall
             guidePanel.Close();
             settingsPanel.Close();
             UIControls.Bind(play, "Play", SceneController.LoadLevelSelect);
-            UIControls.Bind(guide, "Guide", guidePanel.Open);
+            UIControls.Bind(guide, GuideUI.MenuLabel, guidePanel.Open);
             UIControls.Bind(settings, "Settings", () => settingsPanel.Open(true));
             UIControls.Bind(quit, "Quit", SceneController.Quit);
         }

@@ -740,7 +740,7 @@ namespace Aetherfall
             menu.title.fontStyle |= FontStyles.SmallCaps;
             menu.tagline = Text(area, "Combine Elements. Hold the Nexus.", 0, 106, 736, 65, 34, Mint);
             menu.play = Btn(area, "Play", 0, -37, 510, 88, true, 38);
-            menu.guide = Btn(area, "Guide", -133, -143, 244, 77);
+            menu.guide = Btn(area, GuideUI.MenuLabel, -133, -143, 244, 77);
             menu.settings = Btn(area, "Settings", 133, -143, 244, 77);
             menu.quit = Btn(area, "Quit", 0, -247, 510, 70);
             menu.quit.targetGraphic.color = Panel;
@@ -774,14 +774,40 @@ namespace Aetherfall
 
         private static GuideUI Guide(RectTransform canvas)
         {
-            var ui = Modal(canvas, "Guide", 1290, 920, out var card).AddComponent<GuideUI>();
-            Text(card, "Elemental reactions", 0, 382, 1100, 80, 55, Gold, true);
-            ui.reactions = Text(card, "", 0, 224, 1210, 215, 31);
-            Text(card, "Towers", 0, 68, 1100, 63, 38, Mint, true);
-            ui.towers = Text(card, "", 0, -29, 1200, 140, 31);
-            Text(card, "Controls", 0, -145, 1050, 60, 38, Mint, true);
-            ui.controls = Text(card, "", 0, -245, 1200, 142, 31);
-            ui.close = Btn(card, "Back", 0, -384, 320);
+            var ui = Modal(canvas, "Guide", 1520, 900, out var card).AddComponent<GuideUI>();
+            TMP_Text Column(string label, float x, float y, float height, bool heading = false)
+            {
+                var text = Text(card, label, x, y, 688, height, heading ? 35 : 28, heading ? Mint : White, heading);
+                text.alignment = TextAlignmentOptions.TopLeft;
+                return text;
+            }
+
+            Column("Reaksi elemen", 364, 31, 50, true);
+            ui.reactions = Column("", 364, -158, 324);
+            ui.reactions.lineSpacing = 5;
+            Column("Menara", -364, 31, 50, true);
+            ui.towers = Column("", -364, -51, 110);
+            ui.towers.lineSpacing = 9;
+            Column("Kontrol", -364, -147, 50, true);
+            ui.controls = Column("", -364, -247, 142);
+            ui.controls.lineSpacing = 6;
+            ui.close = Btn(card, GuideUI.BackLabel, 0, -382, 320);
+
+            Text(card, "Panduan bermain", 0, 388, 1416, 72, 52, Gold, true);
+            Text(card, "Sisa HP Aether Nexus menentukan jumlah bintang.",
+                0, 324, 1416, 48, 30).name = "Objective";
+            ui.ratings = new TMP_Text[4];
+            for (int i = 0; i < ui.ratings.Length; i++)
+            {
+                var tile = Box(card, $"Rating{3 - i}", (i - 1.5f) * 358, 236, 342, 104, Ink);
+                tile.raycastTarget = false;
+                ui.ratings[i] = Text(tile.transform, "", 0, 0, 324, 93, 34);
+            }
+            Text(card, "Skor, sisa Mana, dan waktu tidak memengaruhi bintang. Satu bintang membuka arena berikutnya.\n" +
+                $"Rekor bintang tiap arena tersimpan otomatis. Kumpulkan hingga {SaveData.StageCount * 3} bintang.",
+                0, 132, 1416, 82, 27, Muted).name = "Progress";
+            Box(card, "Divider", 0, 77, 1416, 2, ButtonColor).raycastTarget = false;
+            ui.SetContent();
             return ui;
         }
 
@@ -898,7 +924,7 @@ namespace Aetherfall
             Text(card, "Paused", 0, 277, 570, 98, 62, Gold, true);
             ui.resume = Btn(card, "Resume", 0, 149, 465, 79, true);
             ui.restart = Btn(card, "Restart Stage", 0, 40, 465);
-            ui.guide = Btn(card, "Guide", 0, -61, 465);
+            ui.guide = Btn(card, GuideUI.MenuLabel, 0, -61, 465);
             ui.settings = Btn(card, "Settings", 0, -162, 465);
             ui.levelSelect = Btn(card, "Level Select", 0, -263, 465);
             ui.guidePanel = Guide(canvas);

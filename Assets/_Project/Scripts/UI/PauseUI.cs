@@ -15,7 +15,7 @@ namespace Aetherfall
         {
             UIControls.Bind(resume, "Resume", BuildNode.TogglePause);
             UIControls.Bind(restart, "Restart Stage", SceneController.RestartStage);
-            UIControls.Bind(guide, "Guide", guidePanel.Open);
+            UIControls.Bind(guide, GuideUI.MenuLabel, guidePanel.Open);
             UIControls.Bind(settings, "Settings", () => settingsPanel.Open(false));
             UIControls.Bind(levelSelect, "Level Select", SceneController.LoadLevelSelect);
         }

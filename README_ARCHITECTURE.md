@@ -284,7 +284,7 @@ Gunakan progres uji. Berkasnya berada di `Application.persistentDataPath/aetherf
 
 | Langkah | Hasil yang diharapkan |
 |---|---|
-| 1. Buka MainMenu, Guide, Settings, lalu Level Select dengan progres baru. | Teks terbaca, Guide bisa ditutup, total 0/9, hanya Stage01 dapat dimainkan. |
+| 1. Buka MainMenu, Guide, Settings, lalu Level Select dengan progres baru. | Guide menampilkan syarat bintang berdasarkan sisa HP Aether Nexus dalam bahasa Indonesia. Tombol **Kembali** menutup panduan. Total bintang 0/9 dan hanya Stage01 yang bisa dimainkan. |
 | 2. Masuk Stage01. Bandingkan mulai lebih awal dan menunggu 10 detik pada sesi baru tanpa menara. | Kedua jalur memulai gelombang pertama dengan 200 Mana dan 0 skor. Tombol menghilang setelah gelombang dimulai. |
 | 3. Sebelum musuh mati, bangun Frost, naikkan ke Lv.2, coba naikkan lagi, lalu jual. | Mana **200 → 130 → 45**. Biaya berikutnya 130 sehingga transaksi ditolak. Penjualan mengembalikan 109 dan saldo menjadi **154**. |
 | 4. Ulangi stage dan jalankan demo dua menara. Coba pertukaran salah satu elemen dengan Storm. | Periksa **SHATTER!**, **SUPERCONDUCT!** atau **OVERLOAD!** sesuai pasangan. Musuh yang masih hidup memperlihatkan bar HP. |
