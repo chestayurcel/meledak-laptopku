@@ -1,18 +1,8 @@
-# Aetherfall dan persiapan interview UCP 3
+# Aetherfall
 
 **Tujuan pemain** adalah mempertahankan Aether Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
 
-**Hasil audit 17 Desember 2026.** Seluruh 17 gelombang selesai dalam simulasi Play Mode. Build Windows x64 berhasil dibuka dan dimainkan. Setelah audit, prefab [AudioManager](Assets/_Project/Prefabs/Environment/AudioManager.prefab) dilengkapi dengan tiga lagu dan 20 efek suara.
-
 [Demo](#demo-dua-menit) · [Materi a sampai j](#pemetaan-materi-ucp-3) · [Arsitektur](#enam-pola-arsitektur) · [Reaksi](#reaksi-elemen) · [Latihan interview](#latihan-interview) · [Inspector](#pemeriksaan-inspector) · [Pengujian](#pengujian-dan-build-windows) · [Pengumpulan](#pengumpulan-ucp-3)
-
-## Demo dua menit
-
-1. Buka [MainMenu.unity](Assets/_Project/Scenes/MainMenu.unity) dengan **Unity 6000.6.0f1**. Tekan **Play** di Editor, lalu **Play** di menu game dan pilih **Outer Courtyard**. Pada simpanan baru, hanya stage pertama yang terbuka.
-2. Klik fondasi batu **berbintang emas** di bawah belokan pertama yang naik, lalu tekan **1** untuk Frost Spire. Pilih titik di atas jalur mendatar terdekat dan tekan **2** untuk Ember Mortar. Kedua area tembak bertumpang tindih. Mana bergerak dari **200 → 130 → 30**.
-3. Tekan **Start Wave Early** sebelum jeda 10 detik berakhir. Mana tetap **30** sampai ada pemasukan lain. Amati bar HP setelah serangan pertama, penanda aura dan tulisan **SHATTER!**. Saat satu Sentinel mati, pemain mendapat **12 Mana dan 25 skor**.
-4. Pilih menara untuk menunjukkan jangkauan, harga peningkatan dan nilai jual. Tekan **Esc** sekali untuk menutup panel, lalu sekali lagi untuk menjeda. Lanjutkan permainan dan gunakan **Spasi** untuk berganti antara 1× dan 2×.
-5. Jelaskan dua akhir yang mungkin. Setelah gelombang terakhir, semua musuh termasuk panggilan bos harus selesai diproses dan Nexus harus bertahan. Jika HP habis lebih dahulu, layar **NEXUS FALLEN** menawarkan **Retry**. Untuk memperagakan kekalahan, mulai ulang stage dan lewatkan pembangunan menara.
 
 | Stage | Gelombang | Mana awal | Titik bangun | Panjang jalur | Kemunculan Abyssal Archon |
 |---|---:|---:|---:|---:|---|
@@ -87,26 +77,6 @@ Panduan UCP 3 mengizinkan kelompok memilih salah satu dari **d** dan **e**. Proy
 **Contoh untuk bos.** [BossEnemy](Assets/_Project/Scripts/Gameplay/Enemies/BossEnemy.cs#L8) mengalikan kekuatan slow dan durasi stun dengan 0,5. Frost Lv.3 memperlambat bos 22,5% dan Overload Lv.3 memberi stun 0,4 detik. `ArcaneSurge` membersihkan efek dan menaikkan kecepatan menjadi 1,5× selama 2,5 detik. [ClearEffects](Assets/_Project/Scripts/Gameplay/ElementalHandler.cs#L224) mempertahankan cooldown reaksi selama pemilik masih hidup.
 
 Jika bos **masih hidup dan HP turun di bawah 50%**, `OnSurvivedHit` memanggil Wisp satu kali. Jumlahnya 3, 4, 4, dan 5 sesuai urutan kemunculan bos. [Enemy.Initialize](Assets/_Project/Scripts/Gameplay/Enemies/Enemy.cs#L29) membuat hadiah Mana panggilan menjadi 0. Skor Wisp tetap berlaku. `WaveSpawner` menunggu semua panggilan selesai meski bos sudah mati.
-
-## Latihan interview
-
-Saat menjawab, sebutkan perubahan kode, tunjukkan akibatnya di layar, lalu jelaskan penyebabnya.
-
-| Pertanyaan | Jawaban yang dapat diuji |
-|---|---|
-| 1. Apa yang terjadi jika pengecekan `IsPointerOverGameObject` di `BuildNode.LateUpdate` dihapus? | Klik HUD juga dapat mencapai `SelectAt`. Node di balik tombol bisa terpilih, atau seleksi yang sedang terbuka bisa terhapus saat raycast tidak menemukan node. |
-| 2. Bagaimana jika `BoxCollider` node dijadikan trigger? | `BuildNode.SelectAt` menggunakan `QueryTriggerInteraction.Ignore`. Node masih terlihat tetapi klik 3D tidak memilihnya. Collider trigger justru diperlukan untuk sensor menara. |
-| 3. Mengapa menara bisa gagal menembak setelah model diganti? | `BaseTower.OnTriggerEnter` meminta `SphereCollider` dengan komponen `Enemy` pada objek collider yang sama. Memindahkan collider musuh ke child tanpa `Enemy` membuat musuh gagal masuk daftar kandidat. |
-| 4. Bagaimana jika `BaseTower.ApplyLevel` tidak memperbarui `sensor.radius`? | Statistik dan lingkaran `BuildNode.ShowRange` dapat menunjukkan jarak baru, sedangkan deteksi dan `PickTarget` masih memakai jangkauan lama. Uji dengan musuh di antara kedua radius. |
-| 5. Mengapa biaya harus diperiksa di `BuildNode.TryBuild` meski tombol sudah dinonaktifkan? | Tombol angka juga memanggil metode ini. [EconomyManager.TrySpend](Assets/_Project/Scripts/Core/EconomyManager.cs#L19) menolak saldo kurang sebelum `Instantiate`. Jika pemeriksaan dilewati, jalur keyboard bisa membangun gratis. |
-| 6. Apa akibat menghapus `inUse.Remove` sebagai syarat di `ObjectPool.Release`? | Pelepasan ganda dapat memasukkan referensi yang sama dua kali ke antrean. Dua tembakan berikutnya bisa berbagi objek dan `Projectile.Launch` kedua menimpa target pertama. |
-| 7. Apa akibat menghilangkan `victims.Clear()` dari `Projectile.ResetForPool`? | [Projectile.Explode](Assets/_Project/Scripts/Gameplay/Projectile.cs#L68) dapat memproses musuh yang masih hidup dari ledakan sebelumnya meskipun kini di luar radius. |
-| 8. Apa yang berubah jika `reactionCooldown` diatur ke 0? | Perlindungan jangka waktu 1,2 detik hilang setelah coroutine dilanjutkan. `reactionFrame` masih menolak reaksi kedua dalam frame yang sama. Uji beberapa menara cepat pada satu Golem. |
-| 9. Mengapa menyimpan `stormTargets` sebelum memeriksa pasangan? | Storm bisa menjadi serangan pertama. Tanpa penyimpanan itu, Frost yang memicu Superconduct kemudian tidak mengetahui batas lompatan dari Storm. Contoh Storm Lv.3 lalu Frost Lv.1 dapat mengenai sampai lima musuh dengan tambahan 35 per musuh. |
-| 10. Bagaimana jika `WaveSpawner.Resolve` tidak menghapus musuh dari `active`? | `RunWaves` menunggu selama jumlah anggota masih positif. Model terakhir bisa sudah hilang tetapi bonus, gelombang berikutnya dan kemenangan tidak pernah diproses. |
-| 11. Apa akibat menghapus pelepasan event di `NodeUI.OnDisable`? | Event statis `BuildNode` dapat tetap memegang referensi panel lama. Seleksi berikutnya dapat memanggil fungsi dua kali atau menyentuh komponen yang sudah dihancurkan. |
-| 12. Apa akibat menghapus reset waktu di `SceneController.Load`? | `Restart Stage` dari Pause dapat membuka stage baru dengan `Time.timeScale` masih 0. Hitung mundur dan gerakan berhenti. `GameManager.Finish` membantu saat menang atau kalah, tetapi jalur restart dari Pause tidak melewati `Finish`. |
-| 13. Apa akibat mengganti `Mathf.Max` dengan penugasan langsung di `SaveSystem.RecordVictory`? | Mengulang stage dengan 1 bintang dapat menimpa catatan 3 bintang. Mengulangi dengan skor rendah juga dapat menghapus rekor jika skor langsung ditimpa. |
 
 ## Pemeriksaan Inspector
 
@@ -204,119 +174,3 @@ Sampel berikut tersedia dengan [CC0 1.0](https://creativecommons.org/publicdomai
 2. Buka **Assets → _Project → Prefabs → Environment → AudioManager** di luar Play Mode. Seret klip ke slot yang sesuai. Jika `BGM_Boss` dikosongkan, `SetBossMusic` memakai musik permainan. Simpan prefab agar semua scene memakai referensi yang sama.
 3. Saat mengganti efek, jaga durasi tembakan tetap pendek. Peringatan bos berlangsung 2,5–3 detik. Klip kemenangan memberi jeda awal sekitar 0,23 detik agar kematian bos masih terdengar.
 4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
-
-## Pengujian dan build Windows
-
-### Uji arena
-
-Dalam dua simulasi Play Mode dengan progres terpisah, seluruh 17 gelombang selesai dengan 20 HP dan tiga bintang per stage. Skor akhir tetap 2.215, 3.460 dan 6.415. Pengujian memakai raycast dari kamera melalui fungsi pemilihan BuildNode untuk memeriksa 24 titik bangun. Posisi 28 waypoint dan 121 dekorasi sesuai rancangan. Console selama simulasi mencatat 0 error dan 0 peringatan.
-
-Build Windows x64 di `Builds/Aetherfall-Arena` berhasil dengan 0 error dan 500 peringatan shader (499 Sentis, 1 TextMeshPro). Semua 22 berkas aset arena dan 23 klip audio masuk dalam laporan build. Pada awal build, Unity Pipeline sempat gagal menulis berkas status sementara karena terkunci. Status akhir dan laporan build keduanya menunjukkan `Succeeded`. Pengujian permainan versi arena dilakukan di Editor.
-
-### Uji model 3D
-
-Simulasi Play Mode memakai progres terpisah pada langkah waktu 1/30 detik. Ketiga stage selesai dengan 20 HP dan tiga bintang. Jumlah musuh yang dikalahkan berturut-turut 66, 117 dan 211, termasuk bos serta panggilannya. Ketiga warna proyektil muncul di setiap stage. Pemeriksaan terpisah mencakup gerak kerangka, referensi turret, warna cyan Nexus serta fondasi saat membeli dan menjual menara.
-
-Console selama simulasi 17 gelombang mencatat 0 error dan 0 peringatan. Build Windows x64 di `Builds/Aetherfall-3D` berhasil dengan 0 error dan 500 peringatan shader, terdiri dari 499 terkait Sentis dan satu terkait TextMeshPro. Build memuat 14 mesh model, lima klip animasi, tiga lagu dan 20 efek suara. Pengujian permainan versi ini dilakukan di Editor. Saat Editor ditutup, log mencatat peringatan alokasi `JobTempAlloc` yang penyebabnya belum dipastikan.
-
-### Uji keseimbangan Stage 1
-
-Simulasi Play Mode memakai progres sementara. Nomor titik bangun dihitung dari kiri ke kanan. Frost di titik 2 dan Ember di titik 1 menjadi pasangan awal. Sebelum revisi, kedua menara level 3 menghentikan bos di sekitar 36% jalur pada langkah waktu 1/30 detik dan Nexus tetap memiliki 20 HP.
-
-| Strategi setelah revisi | Langkah 1/30 detik | Langkah 1/60 detik |
-|---|---|---|
-| Frost dan Ember ditingkatkan sampai level 3 segera setelah Mana cukup | Bos lolos, 15 HP, 2 bintang | Bos lolos, 15 HP, 2 bintang |
-| Tambah Storm di titik 3, belanja hanya saat jeda, level akhir 3/3/2 | Bos kalah di 64% jalur, 3 bintang | Bos kalah di 53% jalur, 3 bintang |
-| Tambah Frost di titik 5 dan Ember di titik 6, belanja hanya saat jeda, level akhir 3/2/2/2 | Bos kalah di 82% jalur, 3 bintang | Bos kalah di 71% jalur, 3 bintang |
-
-Dalam uji tambahan pada langkah 1/30 detik, pasangan awal yang dibiarkan di level 1 memasuki gelombang 4 dengan 20 HP. Nexus tersisa 7 HP setelah gelombang itu dan jatuh pada gelombang 5. Persentase jalur dibulatkan dan dapat berubah mengikuti waktu serangan.
-
-### Uji keseimbangan Stage 3
-
-Simulasi Play Mode memakai progres terpisah. Urutan pembangunan dimulai dari Frost, Ember dan Storm di bagian awal jalur. Ketiga menara dinaikkan ke level 2, lalu level 3. Strategi yang diperluas mengulang urutan elemen tersebut ke arah Nexus dan memaksimalkan satu menara tambahan sebelum membangun berikutnya.
-
-| Strategi | Hasil simulasi |
-|---|---|
-| Sebelum revisi, tiga menara maksimal | Menang dengan 20 HP dan 2.409 Mana tersisa. |
-| Setelah revisi, berhenti pada tiga menara maksimal | Kalah di gelombang 7. |
-| Setelah revisi, terus berbelanja saat Mana cukup | Enam menara level 3 dan satu level 2. Menang dengan 20 HP dan 154 Mana tersisa. |
-| Setelah revisi, hanya berbelanja saat jeda | Lima menara level 3 dan satu level 1. Menang dengan 4 HP. |
-
-Tabel memakai langkah waktu simulasi 0,05 detik. Dengan langkah 1/30 detik, susunan tiga menara juga kalah dan susunan tujuh menara kembali mendapat tiga bintang. Pada 1/60 detik, tiga menara masih bisa menang tipis dengan 4 HP. Urutan serangan dan reaksi dapat berubah mengikuti waktu pembaruan game.
-
-Dalam uji tambahan pada 1/30 detik, tujuh menara Frost dan Ember yang dipasang berselang-seling mendapat tiga bintang. Strategi Storm saja kalah di gelombang 2. Hasil tersebut berlaku untuk posisi dan urutan pembelian yang diuji. Pemain bebas memilih susunan lain.
-
-### Uji efek suara dengan musik terpasang
-
-Dalam Play Mode, 85 pemeriksaan lulus pada pemutaran efek, kontrol audio, transaksi menara, pertempuran dan hasil stage. Setiap klip menghasilkan sinyal di `AudioListener` saat diuji sendiri. **Mute** menurunkan sinyal ke nol. Sebanyak 15 pemeriksaan tambahan menguji Shatter, Superconduct dan Overload pada tiga musuh berbeda di Stage01. Kedua simulasi menggunakan progres sementara.
-
-Build Windows x64 berhasil dengan 0 error dan 500 peringatan shader, terdiri dari 499 terkait Sentis dan satu terkait TextMeshPro. Laporan build mencantumkan 20 efek dan tiga lagu. Pemutaran diuji di Editor. Periksa suara pada komputer tujuan sebelum demo.
-
-### Uji musik setelah audit
-
-Sebanyak 33 pemeriksaan Play Mode lulus dengan progres uji terpisah. Musik menu berlanjut ke LevelSelect, musik permainan dimulai di Stage01, lalu musik bos mengambil alih pada gelombang kelima. Setelah bos kalah, musik permainan kembali. Ketiga lagu melewati titik pengulangan. Penggeser **Music** mengubah volume dan **Mute** menurunkan sinyal keluaran hingga nol.
-
-Build Windows x64 dengan musik berhasil dengan 0 error dan 510 peringatan shader. Laporan build mencantumkan ketiga lagu. Uji pemutaran di atas dilakukan di Editor. Periksa juga suara melalui pengeras suara komputer yang akan dipakai untuk demo.
-
-### Hasil audit 17 Desember 2026
-
-Versi permainan yang diuji adalah revisi Git `f2d62a4`, dengan tombol mulai lebih awal tanpa bonus Mana. Pengujian otomatis memakai skrip sementara dan progres terpisah di Editor. Angka di bawah berasal dari satu rangkaian uji. Skor dapat berubah mengikuti strategi pemain.
-
-| Lingkup | Bukti | Batas pemeriksaan |
-|---|---|---|
-| Editor | **466 pemeriksaan lulus**. Lima scene aktif dan berurutan, 15 prefab, 3 aset menara, 17 aset gelombang serta 1 konfigurasi reaksi. Jumlah musuh reguler, interval, bonus dan empat konfigurasi bos sesuai tabel rancangan. | Referensi valid tidak membuktikan audio terdengar. Slot klip diperiksa terpisah. |
-| Play Mode | **82 pemeriksaan lulus** pada simulasi tiga stage. Jeda dipotong 17 kali tanpa perubahan Mana. Pengujian juga mencakup perpindahan stage, pembacaan ulang 9/9 bintang dari JSON, kalah di gelombang 3 tanpa menara, Retry, Pause, 2× dan kembali ke menu. | Simulasi dipercepat 9× melalui skrip uji. Kecepatan yang tersedia bagi pemain adalah 1× dan 2×. |
-| Uji komponen | **35 pemeriksaan lulus**. Keenam urutan pasangan, pengulangan elemen, kunci reaksi, pemakaian ulang peluru, transaksi dan kontrol audio diuji. | Sumber audio diuji dengan buffer sementara tanpa suara. Kualitas dan pemutaran klip game tetap perlu diperiksa. |
-| Build Windows x64 | **Succeeded**, 0 error dan 510 peringatan shader. Sebanyak 509 terkait Sentis, termasuk 460 dari `ConvGeneric`, dan 1 dari TextMeshPro. Console Editor setelah Play Mode menunjukkan 0 error dan 0 peringatan. | Hasil Console sesi bermain dan laporan kompilasi build dicatat terpisah. Periksa ulang shader pada komputer tujuan. |
-| Aplikasi Windows | `Aetherfall.exe` dibuka. Pada Stage 3 terlihat transisi gelombang 1 ke 2, musuh bergerak, menara aktif, bar HP, aura, perubahan skor dan panel pembangunan. | Uji penuh 17 gelombang dilakukan di Editor. Versi Windows masih perlu pengujian akhir setelah audio terpasang. |
-
-| Simulasi | Reguler | Bos | Wisp panggilan | Total dikalahkan | HP akhir | Skor | Bintang |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Stage01 | 62 | 1 | 3 | 66 | 20 | 2.215 | 3 |
-| Stage02 | 112 | 1 | 4 | 117 | 20 | 3.460 | 3 |
-| Stage03 | 200 | 2 | 9 | 211 | 20 | 6.415 | 3 |
-
-**Diagnosis Windows.** Build uji lokal berada di `Builds/UCP3-Check-f2d62a4/Aetherfall.exe`. Judul jendela mengikuti Product Name, yaitu `game ucel`. Saat startup, `Player.log` mencatat kegagalan kueri Direct3D 12 untuk `info queue` dengan kode `0x80004002`. Permainan tetap berjalan pada sesi yang diamati. Jika tampilan bermasalah di komputer tujuan, periksa `Player.log` di folder yang sama dengan berkas progres dan ulangi pengujian pada perangkat tersebut.
-
-### Uji cepat yang dapat diulang
-
-Gunakan progres uji. Berkasnya berada di `Application.persistentDataPath/aetherfall.json`. Dengan pengaturan proyek saat audit, lokasi Windows adalah `%USERPROFILE%\AppData\LocalLow\DefaultCompany\game ucel\aetherfall.json`. Editor dan aplikasi dapat memakai berkas yang sama. Bila perlu menguji reset, tutup game dan salin berkas progres lebih dahulu. Perubahan **Company Name** atau **Product Name** dapat mengubah lokasi simpanan.
-
-| Langkah | Hasil yang diharapkan |
-|---|---|
-| 1. Buka MainMenu, Guide, Settings, lalu Level Select dengan progres baru. | Guide menampilkan syarat bintang berdasarkan sisa HP Aether Nexus dalam bahasa Indonesia. Tombol **Kembali** menutup panduan. Total bintang 0/9 dan hanya Stage01 yang bisa dimainkan. |
-| 2. Masuk Stage01. Bandingkan mulai lebih awal dan menunggu 10 detik pada sesi baru tanpa menara. | Kedua jalur memulai gelombang pertama dengan 200 Mana dan 0 skor. Tombol menghilang setelah gelombang dimulai. |
-| 3. Sebelum musuh mati, bangun Frost, naikkan ke Lv.2, coba naikkan lagi, lalu jual. | Mana **200 → 130 → 45**. Biaya berikutnya 130 sehingga transaksi ditolak. Penjualan mengembalikan 109 dan saldo menjadi **154**. |
-| 4. Ulangi stage dan jalankan demo dua menara. Coba pertukaran salah satu elemen dengan Storm. | Periksa **SHATTER!**, **SUPERCONDUCT!** atau **OVERLOAD!** sesuai pasangan. Musuh yang masih hidup memperlihatkan bar HP. |
-| 5. Klik node, tekan Esc dua kali, buka Settings dari Pause, lalu lanjutkan pada 2×. | Esc pertama menutup panel node, Esc kedua menjeda. Reset Progress tersembunyi saat bermain. Resume mengembalikan kecepatan. |
-| 6. Biarkan musuh lolos hingga kalah. Tekan Retry. | Nexus jatuh sekali. HP kembali 20/20, saldo sesuai stage, dan kecepatan 1×. Rekor lama tetap tersimpan. |
-| 7. Pada gelombang bos, lewati ambang setengah HP dan selesaikan stage. | Banner mendahului bos. Garis 50% terlihat. Panggilan hanya sekali jika bos bertahan melewati ambang. Tidak ada Mana dari Wisp panggilan. Kemenangan menunggu seluruh musuh selesai. |
-| 8. Pilih Next Stage, lalu kembali ke daftar stage. Tutup dan buka lagi aplikasi. | Stage yang dibuka, bintang dan rekor tetap ada. Kemenangan di Stage03 tidak menampilkan Next Stage. |
-| 9. Pada progres uji di MainMenu, pilih Reset Progress. Batalkan dahulu lalu ulangi dengan konfirmasi. | Batal tidak mengubah data. Konfirmasi mengembalikan progres ke Stage01 dan 0/9 sambil mempertahankan preferensi audio dan layar. |
-| 10. Ulangi alur utama dari folder build pada komputer Windows tujuan. | Periksa klik, keyboard, resolusi, audio, fullscreen, jeda, Retry dan Quit. Tidak ada objek merah muda, label terpotong, atau error yang menghentikan sesi. |
-
-### Membuat build untuk dikumpulkan
-
-1. Pastikan scene tersimpan, Console bebas error kompilasi dan AudioManager sudah berisi klip. Versi audit memakai **Input System 1.20.0**, **uGUI 2.6.0** dan TMP Essentials. Berkas scene sudah termasuk dalam repositori.
-2. Pilih **File → Build Profiles → Windows**, arsitektur **x86_64**. Periksa daftar scene aktif secara berurutan **MainMenu → LevelSelect → Stage01 → Stage02 → Stage03**. MainMenu harus berada di indeks 0. Hindari memasukkan SampleScene.
-3. Gunakan build tanpa **Development Build** untuk pengumpulan. Pilih folder baru, misalnya `Builds/Windows/Aetherfall.exe`. Jalankan aplikasi yang dihasilkan dan ulangi uji cepat. [SceneController.SetFullscreen](Assets/_Project/Scripts/Core/SceneController.cs#L19) hanya mengubah mode layar di luar Editor. Uji juga tombol Quit di aplikasi Windows.
-4. Distribusikan satu folder lengkap berisi `Aetherfall.exe`, `Aetherfall_Data`, `UnityPlayer.dll`, `MonoBleedingEdge` dan dependensi lain yang dihasilkan Unity. Keluarkan folder `*_BackUpThisFolder_ButDontShipItWithYourGame` dari arsip distribusi. Ekstrak salinan arsip ke lokasi baru dan coba jalankan.
-5. Folder `Builds/` diabaikan oleh [Git](.gitignore). Saat mengumpulkan, sertakan juga tautan atau berkas game yang dapat dimainkan. Audit ini belum mencakup publikasi atau pengumpulan ke MyKlass.
-
-## Pengumpulan UCP 3
-
-Rujukan penilaian adalah **Panduan UCP akhir Game Development 2026-2027.docx**, bagian Aturan Umum, Aturan Pengumpulan dan Kriteria Penilaian. UCP 3 berbobot **45%** dari nilai mata kuliah. Game ini memakai Unity 3D, satu pemain dan waktu nyata. Tujuan, tantangan, mekanik inti dan kondisi akhir dapat diperagakan dalam satu sesi. Panduan tidak memberi bobot pada kualitas artistik.
-
-| Kriteria | Bobot maksimum | Persiapan |
-|---|---:|---|
-| Running, kelompok | 15 | Tunjukkan aplikasi Windows dapat dibuka dan dimainkan. Uji dari folder distribusi lengkap. |
-| Kelengkapan, kelompok | 20 | Peragakan awal, akhir, seluruh materi yang dipilih, pergantian musik dan kontrol volume. |
-| Kompleksitas, kelompok | 30 | Jelaskan masalah yang ditangani tiap pola. Contohkan penggunaan ulang peluru dan penentuan pasangan reaksi. Panjang skrip tidak menjadi ukuran. |
-| Pemahaman, individu | 35 | Setiap anggota menjelaskan alur kode, komponen, alasan, serta konsekuensi satu perubahan sambil membuka metode yang relevan. |
-
-**Daftar periksa kelompok**
-
-- [ ] Cocokkan nama GitHub/laporan dengan **nama kelompok resmi**. Nama repositori saat audit adalah `project-game-ucel`. Kesesuaian nama kelompok belum dapat dipastikan. Panduan menyatakan salah nama membuat pengumpulan belum sah.
-- [ ] Gunakan satu GitHub/laporan resmi untuk kelompok. Siapkan laporan dan pastikan kode sumber dapat diakses melalui GitHub atau laporan. Dua atau lebih GitHub/laporan dengan format nama kelompok membuat semuanya belum sah.
-- [ ] Publikasikan game desktop yang sudah diuji. Sertakan GitHub/laporan beserta tautan atau berkas game di **MyKlass**. Periksa akses tautan dari akun penerima yang berwenang.
-- [ ] Daftar dan ikuti interview hari Rabu. Aturan umum meminta pengumpulan paling lambat Minggu sebelumnya pukul 24.00 WIB. Untuk interview **Rabu, 30 Desember 2026**, batas khusus sekaligus tenggat paling akhir adalah **Minggu, 27 Desember 2026 pukul 18.00 WIB**. Panduan menetapkan nilai 0 jika melewati batas akhir.
