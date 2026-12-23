@@ -207,6 +207,9 @@ namespace Aetherfall
 
         private void NotifyChange()
         {
+            // Bangunan menggantikan fondasi kosong. Collider dan lingkaran jangkauan tetap aktif.
+            var foundation = transform.Find("Visual");
+            if (foundation != null) foundation.gameObject.SetActive(Tower == null);
             ShowRange();
             OnTowerChanged?.Invoke();
         }

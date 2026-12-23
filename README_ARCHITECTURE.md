@@ -9,7 +9,7 @@
 ## Demo dua menit
 
 1. Buka [MainMenu.unity](Assets/_Project/Scenes/MainMenu.unity) dengan **Unity 6000.6.0f1**. Tekan **Play** di Editor, lalu **Play** di menu game dan pilih **Outer Courtyard**. Pada simpanan baru, hanya stage pertama yang terbuka.
-2. Klik tanda **+** di bawah belokan pertama yang naik, lalu tekan **1** untuk Frost Spire. Pilih titik di atas jalur mendatar terdekat dan tekan **2** untuk Ember Mortar. Kedua area tembak bertumpang tindih. Mana bergerak dari **200 → 130 → 30**.
+2. Klik fondasi batu **berbintang emas** di bawah belokan pertama yang naik, lalu tekan **1** untuk Frost Spire. Pilih titik di atas jalur mendatar terdekat dan tekan **2** untuk Ember Mortar. Kedua area tembak bertumpang tindih. Mana bergerak dari **200 → 130 → 30**.
 3. Tekan **Start Wave Early** sebelum jeda 10 detik berakhir. Mana tetap **30** sampai ada pemasukan lain. Amati bar HP setelah serangan pertama, penanda aura dan tulisan **SHATTER!**. Saat satu Sentinel mati, pemain mendapat **12 Mana dan 25 skor**.
 4. Pilih menara untuk menunjukkan jangkauan, harga peningkatan dan nilai jual. Tekan **Esc** sekali untuk menutup panel, lalu sekali lagi untuk menjeda. Lanjutkan permainan dan gunakan **Spasi** untuk berganti antara 1× dan 2×.
 5. Jelaskan dua akhir yang mungkin. Setelah gelombang terakhir, semua musuh termasuk panggilan bos harus selesai diproses dan Nexus harus bertahan. Jika HP habis lebih dahulu, layar **NEXUS FALLEN** menawarkan **Retry**. Untuk memperagakan kekalahan, mulai ulang stage dan lewatkan pembangunan menara.
@@ -121,10 +121,30 @@ Gunakan [Stage01](Assets/_Project/Scenes/Stage01.unity) sebagai contoh. [Wizard]
 | `Build Nodes` | Pada **instance dalam scene**, sambungkan `game` dan `projectilePool`. Prefab node menyediakan tiga menara, `rangeIndicator` dan `BoxCollider`. Tiap menara memakai [data](Assets/_Project/Data/Towers) dengan elemen yang sesuai. | Klik, pilihan menara, atau transaksi gagal. Referensi ke sistem scene memang diisi pada instance. |
 | `Canvas` dan `EventSystem` | Satu `InputSystemUIInputModule`, `GraphicRaycaster`, skala 1920 × 1080, kamera bertag `MainCamera`. Periksa `HUDManager.enemyUIPrefab`, `textPrefab`, `BossHealthBarUI.spawner`, panel hasil dan jeda. | Klik tidak diterima, bar hilang, atau panel tidak muncul kembali. Pengendali panel harus tetap aktif saat child disembunyikan. |
 
+### Model 3D dan kredit
+
+Sepuluh prefab memakai [koleksi mesh, material dan animasi Unity](Assets/_Project/Art/Models/Collection). Semua mesh berada di bawah `Visual`. Aset sudah dikonversi dari GLB sehingga proyek dapat dibuka tanpa memasang pengimpor glTF. [Shader Faceted](Assets/_Project/Art/Models/Collection/Faceted.shader) membaca warna vertex dan intensitas cahaya pada kanal alpha.
+
+| Peran di Aetherfall | Model dan pembuat | Penyesuaian |
+|---|---|---|
+| Frost Spire | [Frost Tower](https://grab3d.com/models/buildings/frost-tower/) dari Grab3D | Kristal biru berputar bersama turret. |
+| Ember Mortar | [Fire Brazier Tower](https://grab3d.com/models/buildings/fire-brazier-tower/) dari Grab3D | Mangkuk api dan bara oranye mengikuti arah bidikan. |
+| Storm Obelisk dan proyektil | [Crystal Tower](https://grab3d.com/models/buildings/crystal-tower/) dari Grab3D | Bagian atas berwarna ungu. Kristal lepas `gem_floating` juga dipakai sebagai proyektil dengan warna sesuai elemen penembak. |
+| Arcane Nexus | [Defense Core Crystal](https://grab3d.com/models/props/defense-core-crystal/) dari Grab3D | Kristal utama dan kristal sudut menjadi cyan. Kristal utama melayang di atas alas. |
+| Build Node | [Stone Tower Base](https://grab3d.com/models/buildings/tower-base-stone/) dari Grab3D | Fondasi kosong tersembunyi saat dibangun dan muncul kembali saat menara dijual. |
+| Void Wisp | [Ghost Skull](https://poly.pizza/m/TX8r9WBXpe) oleh Quaternius | Warna ungu dan animasi terbang. |
+| Corrupted Sentinel | [Skeleton](https://poly.pizza/m/yq5ATpujSt) oleh Quaternius | Kerangka bersenjata dengan animasi lari. |
+| Obsidian Golem | [Furnace-Mouthed Lava Golem](https://polyfork.dev/asset/furnace-golem-base) oleh [Polyfork](https://polyfork.dev/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Bagian tubuh dan pakaian digabung. Skala, warna vertex, kerangka dan klip jalan disesuaikan untuk Unity. |
+| Abyssal Archon | [Lich](https://grab3d.com/models/creatures/lich/) dari Grab3D | Mesh statis disederhanakan menjadi 20.739 segitiga. Gerak melayang dibuat di Unity. |
+
+Model Grab3D dan Quaternius di atas berstatus [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Lich berasal dari koleksi [High Detail Grab3D](https://grab3d.com/how-we-make-models/) yang menggunakan AI untuk membuat model dasar. Pertahankan kredit Polyfork, tautan lisensi dan keterangan perubahan saat membagikan aset Golem.
+
+[EnemyMotion](Assets/_Project/Scripts/Gameplay/Enemies/EnemyMotion.cs) menyesuaikan kecepatan klip tiga musuh reguler dengan `Enemy.Speed`. Posisi musuh tetap mengikuti waypoint. Dasar menara diam ketika `Turret` berputar dan `Muzzle` tetap menjadi titik tembak. [BuildNode](Assets/_Project/Scripts/Gameplay/BuildNode.cs) menyembunyikan hanya child `Visual` fondasi sehingga pemain tetap bisa memilih menara.
+
 ### Mengganti model Visual
 
 1. Impor model 3D ke [Art/Models](Assets/_Project/Art/Models). Untuk model buatan AI, ekspor ke FBX atau gunakan format yang sudah bisa diimpor proyek. Buka prefab terkait di [Prefabs](Assets/_Project/Prefabs) dalam Prefab Mode.
-2. Pertahankan root, script, collider, `Rigidbody` dan child bernama persis `Visual`. Tempatkan model di bawah `Visual`. Lepas hanya mesh placeholder yang digantikan. Sesuaikan pivot, rotasi dan skala pada model. Arah depan mengikuti sumbu lokal +Z.
+2. Pertahankan root, script, collider, `Rigidbody` dan child bernama persis `Visual`. Tempatkan model di bawah `Visual`. Lepas hanya mesh yang digantikan. Sesuaikan pivot, rotasi dan skala pada model. Arah depan mengikuti sumbu lokal +Z.
 3. Pada menara, pertahankan child `Turret` dan `Muzzle` atau hubungkan kembali `BaseTower.turret` dan `muzzle`. Pada proyektil, `Projectile.Awake` mengambil renderer di bawah `Visual`. Periksa warna elemen setelah material diganti.
 4. Simpan prefab dan uji di stage. Pastikan proyektil keluar dari ujung senjata, lingkaran tetap sesuai jangkauan, HP terlihat di atas musuh, dan animasi pembesaran tidak mengubah collider root.
 
@@ -168,6 +188,12 @@ Sampel berikut tersedia dengan [CC0 1.0](https://creativecommons.org/publicdomai
 4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
 
 ## Pengujian dan build Windows
+
+### Uji model 3D
+
+Simulasi Play Mode memakai progres terpisah pada langkah waktu 1/30 detik. Ketiga stage selesai dengan 20 HP dan tiga bintang. Jumlah musuh yang dikalahkan berturut-turut 66, 117 dan 211, termasuk bos serta panggilannya. Ketiga warna proyektil muncul di setiap stage. Pemeriksaan terpisah mencakup gerak kerangka, referensi turret, warna cyan Nexus serta fondasi saat membeli dan menjual menara.
+
+Console selama simulasi 17 gelombang mencatat 0 error dan 0 peringatan. Build Windows x64 di `Builds/Aetherfall-3D` berhasil dengan 0 error dan 500 peringatan shader, terdiri dari 499 terkait Sentis dan satu terkait TextMeshPro. Build memuat 14 mesh model, lima klip animasi, tiga lagu dan 20 efek suara. Pengujian permainan versi ini dilakukan di Editor. Saat Editor ditutup, log mencatat peringatan alokasi `JobTempAlloc` yang penyebabnya belum dipastikan.
 
 ### Uji keseimbangan Stage 1
 
