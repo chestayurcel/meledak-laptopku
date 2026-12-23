@@ -1,8 +1,10 @@
 # Aetherfall
 
+Kelompok **Meledak Laptopku** beranggotakan satu orang. Kode sumber Aetherfall tersedia di [chestayurcel/meledak-laptopku](https://github.com/chestayurcel/meledak-laptopku).
+
 **Tujuan pemain** adalah mempertahankan Aether Nexus dengan 20 HP hingga semua gelombang selesai. Tantangannya adalah membagi Mana antara membangun menara, meningkatkan level, dan menempatkan dua elemen agar mengenai musuh yang sama. Musuh yang lolos mengurangi HP sesuai jenisnya. Nexus yang mencapai 0 HP mengakhiri permainan.
 
-[Demo](#demo-dua-menit) · [Materi a sampai j](#pemetaan-materi-ucp-3) · [Arsitektur](#enam-pola-arsitektur) · [Reaksi](#reaksi-elemen) · [Latihan interview](#latihan-interview) · [Inspector](#pemeriksaan-inspector) · [Pengujian](#pengujian-dan-build-windows) · [Pengumpulan](#pengumpulan-ucp-3)
+[Pemetaan materi UCP 3](#pemetaan-materi-ucp-3) · [Enam pola arsitektur](#enam-pola-arsitektur) · [Reaksi elemen](#reaksi-elemen) · [Pemeriksaan Inspector](#pemeriksaan-inspector)
 
 | Stage | Gelombang | Mana awal | Titik bangun | Panjang jalur | Kemunculan Abyssal Archon |
 |---|---:|---:|---:|---:|---|
