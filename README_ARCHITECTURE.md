@@ -141,6 +141,24 @@ Model Grab3D dan Quaternius di atas berstatus [CC0](https://creativecommons.org/
 
 [EnemyMotion](Assets/_Project/Scripts/Gameplay/Enemies/EnemyMotion.cs) menyesuaikan kecepatan klip tiga musuh reguler dengan `Enemy.Speed`. Posisi musuh tetap mengikuti waypoint. Dasar menara diam ketika `Turret` berputar dan `Muzzle` tetap menjadi titik tembak. [BuildNode](Assets/_Project/Scripts/Gameplay/BuildNode.cs) menyembunyikan hanya child `Visual` fondasi sehingga pemain tetap bisa memilih menara.
 
+### Lantai dan dekorasi arena
+
+Ketiga arena memakai [mesh, tekstur dan material lokal](Assets/_Project/Art/Arena). Setiap scene menyimpan satu prefab dekorasi di bawah `Courtyard`. Untuk mengatur posisi satu objek, buka prefab stage terkait. Dekorasi hanya memiliki Transform, MeshFilter dan MeshRenderer sehingga tidak menambah collider pada titik bangun.
+
+| Scene | Lantai | Prefab dan jumlah dekorasi |
+|---|---|---|
+| [Stage 1](Assets/_Project/Scenes/Stage01.unity) | [Rumput hijau](Assets/_Project/Art/Arena/Garden.png) dengan bunga kecil | [GardenDecor](Assets/_Project/Prefabs/Environment/GardenDecor.prefab) · 55 |
+| [Stage 2](Assets/_Project/Scenes/Stage02.unity) | [Batu terakota](Assets/_Project/Art/Arena/Fortress.png) dengan retakan dan lumut | [FortressDecor](Assets/_Project/Prefabs/Environment/FortressDecor.prefab) · 43 |
+| [Stage 3](Assets/_Project/Scenes/Stage03.unity) | [Batuan biru laut](Assets/_Project/Art/Arena/CrystalRuins.png) dengan guratan cyan | [CrystalRuinsDecor](Assets/_Project/Prefabs/Environment/CrystalRuinsDecor.prefab) · 23 |
+
+Pola lantai dibuat secara prosedural lalu disimpan sebagai PNG 2048 × 1024. UV pada `FloorSlab` memetakan sumbu X dan Z ke tekstur. Garis tepi jalan mengikuti rute setiap stage pada tekstur masing-masing. Jika rute diubah, sesuaikan garis tersebut. Jalur krem memakai material Path yang sudah ada. Di Stage 3, satu ubin dekat Nexus diperpanjang untuk menutup celah antarsambungan.
+
+Sembilan model dekorasi berasal dari Grab3D dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Mesh disederhanakan dan warna permukaan dikonversi menjadi warna vertex untuk material AetherfallModels.
+
+- Taman memakai [Grass Clump](https://grab3d.com/models/nature/grass-clump/), [Bush](https://grab3d.com/models/nature/bush/) dan [Rocky Outcrop](https://grab3d.com/models/nature/rocky-outcrop/).
+- Benteng memakai [Ruin Archway](https://grab3d.com/models/buildings/ruin-archway/), [Broken Column Stump](https://grab3d.com/models/buildings/broken-column-stump/) dan [Ivy Covered Wall Ruin](https://grab3d.com/models/buildings/ivy-covered-wall-ruin/) bersama rumput dan bebatuan.
+- Reruntuhan memakai [Dead Tree](https://grab3d.com/models/nature/dead-tree/), [Ruin Wall Segment](https://grab3d.com/models/buildings/ruin-wall-segment/) dan [Crystal Cluster](https://grab3d.com/models/nature/crystal-cluster/) bersama pilar patah.
+
 ### Mengganti model Visual
 
 1. Impor model 3D ke [Art/Models](Assets/_Project/Art/Models). Untuk model buatan AI, ekspor ke FBX atau gunakan format yang sudah bisa diimpor proyek. Buka prefab terkait di [Prefabs](Assets/_Project/Prefabs) dalam Prefab Mode.
@@ -188,6 +206,12 @@ Sampel berikut tersedia dengan [CC0 1.0](https://creativecommons.org/publicdomai
 4. Jalankan dari MainMenu. Uji musik menu, musik saat bermain, efek tombol, tembakan dan reaksi. Turunkan **Music** dan **Effects** secara terpisah, aktifkan **Mute**, tutup lalu buka lagi game. `PlaySfx` melewati klip kosong sehingga Console yang bersih saja belum membuktikan suara terdengar. Buat ulang build setelah klip dipasang.
 
 ## Pengujian dan build Windows
+
+### Uji arena
+
+Dalam dua simulasi Play Mode dengan progres terpisah, seluruh 17 gelombang selesai dengan 20 HP dan tiga bintang per stage. Skor akhir tetap 2.215, 3.460 dan 6.415. Pengujian memakai raycast dari kamera melalui fungsi pemilihan BuildNode untuk memeriksa 24 titik bangun. Posisi 28 waypoint dan 121 dekorasi sesuai rancangan. Console selama simulasi mencatat 0 error dan 0 peringatan.
+
+Build Windows x64 di `Builds/Aetherfall-Arena` berhasil dengan 0 error dan 500 peringatan shader (499 Sentis, 1 TextMeshPro). Semua 22 berkas aset arena dan 23 klip audio masuk dalam laporan build. Pada awal build, Unity Pipeline sempat gagal menulis berkas status sementara karena terkunci. Status akhir dan laporan build keduanya menunjukkan `Succeeded`. Pengujian permainan versi arena dilakukan di Editor.
 
 ### Uji model 3D
 
