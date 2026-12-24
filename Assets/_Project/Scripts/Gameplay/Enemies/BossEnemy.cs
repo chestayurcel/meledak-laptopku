@@ -33,7 +33,6 @@ namespace Aetherfall
                 if (audio != null) audio.PlaySfx(audio.SFX_Boss_Surge);
                 yield return new WaitForSeconds(duration);
                 speedMultiplier = 1f;
-                // Interval dihitung dari awal Surge sebelumnya.
                 yield return new WaitForSeconds(Mathf.Max(0f, config.surgeInterval - duration));
             }
         }

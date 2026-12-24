@@ -47,7 +47,6 @@ Shader "Aetherfall/Faceted"
                 half diffuse = saturate(dot(n, _WorldSpaceLightPos0.xyz));
                 half3 sky = half3(0.29, 0.33, 0.43) + 0.11 * n.y;
                 half3 light = sky + diffuse * SHADOW_ATTENUATION(i) * _LightColor0.rgb * 0.57;
-                // Alpha vertex menyimpan intensitas cahaya kristal dan bara.
                 return half4(i.color.rgb * _Color.rgb * (light + i.color.a * 0.45), 1);
             }
             ENDCG

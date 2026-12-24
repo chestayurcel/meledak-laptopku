@@ -26,7 +26,6 @@ namespace Aetherfall
         }
     }
 
-    // Tombol anak dan pengendalinya dibuat bersama. Pasang aksinya sekali di Awake.
     internal static class UIControls
     {
         public static void ScaleCanvas(Component owner)

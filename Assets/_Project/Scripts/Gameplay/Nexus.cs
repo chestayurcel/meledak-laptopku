@@ -12,7 +12,6 @@ namespace Aetherfall
 
         private void Awake()
         {
-            // Body kinematik hanya untuk menerima trigger. Gerak musuh memakai waypoint.
             var body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;

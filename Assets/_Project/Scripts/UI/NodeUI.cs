@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace Aetherfall
 {
-    // Pengendali tetap aktif. Hanya panel anak yang dibuka saat node dipilih.
     public sealed class NodeUI : MonoBehaviour
     {
         public GameObject panel, buildPanel, towerPanel;

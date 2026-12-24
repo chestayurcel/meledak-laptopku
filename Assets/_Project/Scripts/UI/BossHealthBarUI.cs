@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 namespace Aetherfall
 {
-    // Pasang pengendali di HUD yang tetap aktif saat bar dan banner disembunyikan.
     public sealed class BossHealthBarUI : MonoBehaviour
     {
         public WaveSpawner spawner;

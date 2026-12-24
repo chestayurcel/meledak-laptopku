@@ -24,7 +24,6 @@ namespace Aetherfall
             if (model != null) visual = model.GetComponentInChildren<Renderer>();
         }
 
-        // Simpan level saat ditembakkan agar upgrade atau penjualan tidak mengubah peluru.
         public void Launch(ObjectPool source, Enemy target, TowerDataSO tower, int shotLevel, float radius)
         {
             pool = source;
@@ -67,7 +66,6 @@ namespace Aetherfall
 
         private void Explode(Vector3 center)
         {
-            // Ambil daftar korban sebelum damage agar satu musuh dengan dua collider hanya terkena sekali.
             victims.Add(Target);
             foreach (var other in Physics.OverlapSphere(center, splashRadius))
             {

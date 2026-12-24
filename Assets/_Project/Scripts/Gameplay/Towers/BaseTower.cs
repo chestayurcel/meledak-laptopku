@@ -28,7 +28,6 @@ namespace Aetherfall
         internal void Initialize(BuildNode owner)
         {
             node = owner;
-            // Kinematik hanya untuk event trigger, tanpa gaya atau gravitasi.
             var body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
@@ -69,7 +68,6 @@ namespace Aetherfall
             pulse = null;
         }
 
-        // Gunakan sensor utama di root Enemy agar collider tambahan tidak menggandakan deteksi.
         protected void OnTriggerEnter(Collider other)
         {
             if (other is SphereCollider && other.TryGetComponent<Enemy>(out var enemy)) candidates.Add(enemy);
@@ -103,7 +101,6 @@ namespace Aetherfall
 
         private Enemy PickTarget()
         {
-            // Musuh yang dihancurkan bisa hilang tanpa mengirim OnTriggerExit.
             candidates.RemoveWhere(static e => e == null || !e.IsAlive);
             Enemy best = null;
             float remaining = float.PositiveInfinity;
@@ -113,7 +110,6 @@ namespace Aetherfall
                 if (enemy.Spawner != node.game.spawner ||
                     (enemy.transform.position - transform.position).sqrMagnitude > range * range) continue;
 
-                // Dahulukan segmen terjauh, lalu jarak tersisa terpendek ke waypoint berikutnya.
                 int index = enemy.WaypointIndex;
                 Vector3 next = enemy.Spawner.path.points[index].position;
                 float distance = (next - enemy.transform.position).sqrMagnitude;

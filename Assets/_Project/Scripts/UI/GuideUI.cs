@@ -33,7 +33,6 @@ namespace Aetherfall
 
         private static string RatingLabel(int stars)
         {
-            // Ambil rentang HP dari aturan yang sama dengan layar hasil.
             int min = Nexus.MaxHealth, max = 0;
             for (int hp = 0; hp <= Nexus.MaxHealth; hp++)
             {

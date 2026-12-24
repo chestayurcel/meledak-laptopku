@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Aetherfall
 {
-    // Gerakan mengikuti kecepatan di jalur, termasuk saat terkena Chill atau stun.
     [RequireComponent(typeof(Animation))]
     public sealed class EnemyMotion : MonoBehaviour
     {

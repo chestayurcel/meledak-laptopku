@@ -41,7 +41,6 @@ namespace Aetherfall
 
         protected virtual void Configure(int stage)
         {
-            // Hadiah per musuh lebih kecil pada stage dengan lebih banyak musuh.
             var (wispMana, sentinelMana, golemMana) = stage switch
             {
                 1 => (8, 12, 30),
@@ -55,7 +54,6 @@ namespace Aetherfall
                 _ => (1.2f, stage == 1 ? 450 : stage == 2 ? 600 : 750, 2, golemMana, 75)
             };
 
-            // BossEnemy mengatur HP dan kecepatannya sendiri melalui override Configure.
             var wave = Spawner.CurrentWaveData;
             MaxHealth = Mathf.Max(1, (MaxHealth * wave.enemyHealthPercent + 50) / 100);
             baseSpeed = baseSpeed * wave.enemySpeedPercent / 100f;
@@ -70,7 +68,6 @@ namespace Aetherfall
             float distance = Speed * Time.deltaTime;
             var points = Spawner.path.points;
 
-            // Sisa jarak diteruskan ke segmen berikutnya, termasuk saat kecepatan 2x.
             while (distance > 0f)
             {
                 Vector3 target = points[WaypointIndex].position;
@@ -83,7 +80,6 @@ namespace Aetherfall
                 if (transform.position != target) break;
                 if (++WaypointIndex == points.Length)
                 {
-                    // Cadangan bila trigger terlewati saat frame lambat.
                     ReachBase();
                     break;
                 }
@@ -98,7 +94,6 @@ namespace Aetherfall
             TakeDamage(stats.damage);
         }
 
-        // Damage reaksi dan Burn tidak memasang aura baru.
         public void TakeDamage(int amount)
         {
             if (!IsAlive || amount <= 0) return;

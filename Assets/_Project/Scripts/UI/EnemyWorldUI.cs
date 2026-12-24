@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 namespace Aetherfall
 {
-    // Canvas World Space di bawah root musuh, terpisah dari model Visual.
     [RequireComponent(typeof(Canvas))]
     public sealed class EnemyWorldUI : MonoBehaviour
     {
@@ -12,7 +11,6 @@ namespace Aetherfall
         private Enemy enemy;
         private Camera view;
 
-        // Saat UI sudah ada pada prefab, Initialize musuh bisa berjalan setelah OnEnable.
         private void Start()
         {
             if (enemy == null) Bind();
@@ -45,7 +43,6 @@ namespace Aetherfall
             enemy = null;
         }
 
-        // Posisi mengikuti parent. Rotasi tetap menghadap kamera ketika musuh berbelok.
         private void FaceCamera()
         {
             if (view != null) transform.rotation = view.transform.rotation;

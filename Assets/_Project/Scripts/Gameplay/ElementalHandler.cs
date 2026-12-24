@@ -40,13 +40,11 @@ namespace Aetherfall
             }
             else if (element == ElementType.Ember)
             {
-                // Refresh durasi tanpa menunda tick berikutnya.
                 burnDamage = stats.burnDamagePerSecond;
                 burnUntil = Time.time + stats.burnDuration;
                 burn ??= StartCoroutine(Burn());
             }
 
-            // Selama cooldown, damage dan efek dasar tetap berlaku tanpa memasang aura baru.
             if (OnCooldown || reactionFrame == Time.frameCount) return;
             if (element == ElementType.Storm) stormTargets = stats.superconductTargets;
 
@@ -58,7 +56,6 @@ namespace Aetherfall
                 return;
             }
 
-            // Kunci reaksi sebelum event atau damage lain dapat memicu hit kedua.
             reactionFrame = Time.frameCount;
             cooldown = StartCoroutine(ReactionCooldown());
             ElementType previous = Aura;
@@ -66,7 +63,6 @@ namespace Aetherfall
             var reaction = config.GetLevel(level);
             var audio = AudioManager.Instance;
 
-            // Dengan tiga elemen berbeda, pasangan ditentukan oleh elemen yang absen.
             if (previous != ElementType.Storm && element != ElementType.Storm)
             {
                 ClearChill();
@@ -96,7 +92,6 @@ namespace Aetherfall
 
         private void Superconduct(int damage)
         {
-            // Setiap lompatan mencari tetangga terdekat dari target terakhir.
             var targets = new List<Enemy> { owner };
             while (targets.Count < stormTargets)
             {
@@ -115,7 +110,6 @@ namespace Aetherfall
                 targets.Add(nearest);
             }
 
-            // Gambar di spawner agar garis tetap terlihat bila musuh utama mati.
             if (targets.Count > 1 && owner.Spawner.lightningPrefab != null)
                 owner.Spawner.StartCoroutine(ShowLightning(targets));
             foreach (var target in targets) target.TakeDamage(damage);
@@ -229,7 +223,6 @@ namespace Aetherfall
             stunUntil = 0f;
             ClearChill();
             SetAura(ElementType.None);
-            // Arcane Surge membersihkan efek, tetapi tidak mempersingkat cooldown reaksi.
             if (!owner.IsAlive) StopTimer(ref cooldown);
         }
     }

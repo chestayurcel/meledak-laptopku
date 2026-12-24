@@ -36,7 +36,6 @@ namespace Aetherfall
         {
             if (!Available() || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
-            // Tunggu font, shader dan pengaturan TMP selesai diimpor sebelum membuat Canvas.
             if (Resources.Load<TMP_Settings>("TMP Settings") == null)
             {
                 var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(TMP_Settings).Assembly);
@@ -55,7 +54,6 @@ namespace Aetherfall
             if (Resources.Load<TMP_Settings>("TMP Settings") == null) return;
             EditorApplication.delayCall += () =>
             {
-                // TMP Essentials menyertakan metadata font lama. Simpan dengan versi Editor proyek.
                 var importer = AssetImporter.GetAtPath("Assets/TextMesh Pro/Fonts/LiberationSans.ttf");
                 if (importer != null)
                 {
@@ -66,7 +64,6 @@ namespace Aetherfall
             };
         }
 
-        // Aset yang sudah ada dipertahankan agar penyesuaian di Inspector tidak hilang.
         private static void Generate()
         {
             var settings = TMP_Settings.LoadDefaultSettings();
@@ -133,8 +130,6 @@ namespace Aetherfall
             return instance;
         }
 
-        // Urutan parameter tiap baris: stage, wave, Sentinel, Wisp, Golem, interval, bonus,
-        // lalu HP bos, kerusakan Nexus, jumlah panggilan dan interval Surge.
         private static WaveDataSO[][] CreateWaves() => new[]
         {
             new[]
@@ -179,7 +174,6 @@ namespace Aetherfall
                 }
                 if (mixed)
                 {
-                    // Wisp mengejar barisan awal. Grup Golem berikutnya mendahului Wisp terakhir.
                     Group(golem, golems / 2);
                     Group(sentinel, guards / 2);
                     Group(wisp, wisps / 2);
@@ -232,7 +226,6 @@ namespace Aetherfall
 
         private static void CreateMaterials()
         {
-            // Sprite polos tanpa tepi transparan agar panjang bar sama dengan persentase HP.
             var white = Asset("Art/UI/White", () =>
             {
                 var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
@@ -264,7 +257,6 @@ namespace Aetherfall
                 AssetDatabase.CreateAsset(line, linePath);
             }
 
-            // Muka terpisah agar kristal memiliki sisi tegas saat disinari.
             crystal = Asset("Art/Models/Crystal", () =>
             {
                 var mesh = new Mesh();
@@ -497,7 +489,6 @@ namespace Aetherfall
             return (RectTransform)canvas.transform;
         }
 
-        // Titik di bidang XZ. Total panjang lintasan berturut-turut 32, 36 dan 44 unit.
         private static Vector3 P(float x, float z) => new(x, 0, z);
 
         private static void Stage(RectTransform canvas, int stage, WaveDataSO[] waves)
@@ -552,7 +543,6 @@ namespace Aetherfall
             Shape(board, dark, new(0, -1, 0), new(27.6f, 1, 14.8f));
             Shape(board, trim, new(0, -0.54f, 0), new(27.8f, 0.16f, 15));
             Shape(board, floor, new(0, -0.33f, 0), new(27.6f, 0.33f, 14.8f));
-            // Jalur batu dari gerbang merah ke kristal Nexus.
             var tiles = Child(board, "Path");
             for (int i = 1; i < path.Length; i++)
             {
@@ -587,7 +577,6 @@ namespace Aetherfall
             }
         }
 
-        // Semua ukuran UI layar memakai koordinat referensi 1920 x 1080.
         private static readonly Color Ink = Hex("10162C"), Panel = Hex("1D2B47"), ButtonColor = Hex("324769"),
             White = Hex("F4F6FF"), Mint = Hex("72E5DA"), Gold = Hex("FFD082"), Muted = Hex("B9CBE2");
 
@@ -701,7 +690,6 @@ namespace Aetherfall
 
         private static void MainMenu(RectTransform canvas)
         {
-            // Diorama dari prefab yang juga dipakai saat bermain.
             var island = Child(null, "Floating Sanctum", new(5.85f, -1.1f, 0));
             Disc(island, dark, -0.88f, 10.8f, 1.6f);
             Disc(island, trim, -0.28f, 11.55f, 0.23f);

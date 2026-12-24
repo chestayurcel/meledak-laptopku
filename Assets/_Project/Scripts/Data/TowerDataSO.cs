@@ -52,7 +52,6 @@ namespace Aetherfall
                 ApplyDefaults();
         }
 
-        // Hanya untuk data baru atau atas permintaan. Perubahan Inspector tetap tersimpan.
         [ContextMenu("Terapkan nilai awal")]
         public void ApplyDefaults()
         {

@@ -96,7 +96,6 @@ namespace Aetherfall
             ScheduleSave();
         }
 
-        // Tunggu slider berhenti bergerak. Tetap bekerja saat game dijeda.
         private void ScheduleSave()
         {
             if (pendingSave != null) StopCoroutine(pendingSave);

@@ -91,7 +91,6 @@ namespace Aetherfall
                 var audio = AudioManager.Instance;
                 if (audio != null) audio.PlaySfx(audio.SFX_UI_WaveStart);
 
-                // Jeda hanya di antara dua musuh. Warning dimulai segera setelah spawn terakhir.
                 bool first = true;
                 var interval = new WaitForSeconds(wave.spawnInterval);
                 foreach (var group in wave.groups)
@@ -113,7 +112,6 @@ namespace Aetherfall
                     Spawn(wave.boss.prefab, path.SpawnPosition, 1, false);
                 }
 
-                // Summon ikut terhitung, termasuk setelah Boss mati.
                 while (active.Count > 0) yield return null;
                 economy.AddMana(wave.manaBonus);
             }

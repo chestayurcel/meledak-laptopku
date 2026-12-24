@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Aetherfall
 {
-    // Komponen pada root membersihkan target dan statusnya sendiri saat dikembalikan.
     public interface IPoolable
     {
         void ResetForPool();
@@ -36,7 +35,6 @@ namespace Aetherfall
 
         public void Release(GameObject item)
         {
-            // Abaikan pengembalian ganda dan objek milik pool lain.
             if (item == null || !inUse.Remove(item)) return;
 
             item.SetActive(false);

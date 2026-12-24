@@ -27,7 +27,6 @@ namespace Aetherfall
         public static event Action<int> OnSpeedChanged;
         public event Action OnTowerChanged;
 
-        // Satu pembaca input per stage agar satu klik tidak diproses oleh semua node.
         private static readonly List<BuildNode> nodes = new();
         private static bool Playing => nodes.Count > 0 && nodes[0].game != null && !nodes[0].game.IsFinished;
         private bool CanInteract => isActiveAndEnabled && game != null && game.economy != null && !game.IsFinished && !IsPaused;
@@ -89,7 +88,6 @@ namespace Aetherfall
                 }
             }
 
-            // LateUpdate berjalan setelah EventSystem memproses posisi kursor.
             var mouse = Mouse.current;
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
@@ -207,14 +205,12 @@ namespace Aetherfall
 
         private void NotifyChange()
         {
-            // Bangunan menggantikan fondasi kosong. Collider dan lingkaran jangkauan tetap aktif.
             var foundation = transform.Find("Visual");
             if (foundation != null) foundation.gameObject.SetActive(Tower == null);
             ShowRange();
             OnTowerChanged?.Invoke();
         }
 
-        // Node kosong dapat menampilkan pratinjau jangkauan dari pilihan menara.
         public void ShowRange(ElementType preview = ElementType.None)
         {
             if (rangeIndicator == null) return;

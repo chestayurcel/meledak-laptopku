@@ -44,7 +44,6 @@ namespace Aetherfall
 
         public bool IsUnlocked(int stage) => stage >= 1 && stage <= Data.highestUnlockedStage;
 
-        // Skor tertinggi dan bintang terbanyak bisa berasal dari dua permainan berbeda.
         public bool RecordVictory(int stage, int score, int stars)
         {
             if (!IsUnlocked(stage) || stars < 1 || stars > 3 || score < 0) return false;
@@ -70,7 +69,6 @@ namespace Aetherfall
         {
             try
             {
-                // Tulis sampai selesai sebelum mengganti berkas progres sebelumnya.
                 string temp = filePath + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(Data, true));
                 if (File.Exists(filePath))
